@@ -6,15 +6,22 @@ from src import iter_hxr as ih
 
 
 class CrossSectionTests(unittest.TestCase):
-    def test_ddcs_zero_at_and_above_kinematic_limit(self):
-        self.assertEqual(float(ih.ddcs_2bn(5.0, 5.0, 0.3)), 0.0)
-        self.assertEqual(float(ih.ddcs_2bn(5.0, 6.0, 0.3)), 0.0)
+    def test_sigma_zero_at_and_above_kinematic_limit(self):
+        self.assertEqual(float(ih.sigma_3bna(5.0, 5.0)), 0.0)
+        self.assertEqual(float(ih.sigma_3bna(5.0, 6.0)), 0.0)
+        self.assertGreater(float(ih.sigma_3bna(5.0, 1.0)), 0.0)
 
-    def test_ddcs_positive_and_forward_peaked(self):
-        fwd = float(ih.ddcs_2bn(5.0, 1.0, 0.999))
-        side = float(ih.ddcs_2bn(5.0, 1.0, 0.0))
-        self.assertGreater(side, 0.0)
-        self.assertGreater(fwd, 100 * side)  # relativistic beaming
+    def test_boosted_dipole_normalised_and_forward_peaked(self):
+        x, w = np.polynomial.legendre.leggauss(400)
+        for beta in (0.5, 0.9, 0.99):
+            self.assertAlmostEqual(2 * np.pi * float(w @ ih.boosted_dipole(beta, x)), 1.0, places=6)
+        self.assertGreater(ih.boosted_dipole(0.99, 0.999), 100 * ih.boosted_dipole(0.99, 0.0))
+
+    def test_per_energy_pitch_weights(self):
+        t, k, th = np.array([2.0, 8.0]), np.array([0.6, 1.5]), np.array([0.1, 0.5])
+        mixed = ih.gyro_kernel(t, k, th, np.eye(2))  # 2 MeV at 0.1 rad, 8 MeV at 0.5 rad
+        np.testing.assert_allclose(mixed[0], ih.gyro_kernel(t, k, th[:1])[0])
+        np.testing.assert_allclose(mixed[1], ih.gyro_kernel(t, k, th[1:])[1])
 
     def test_gyro_kernel_symmetric_in_pitch(self):
         t = np.array([2.0, 5.0])
@@ -51,7 +58,7 @@ class ReconstructionTests(unittest.TestCase):
     def test_self_consistent_mono_beam_recovered(self):
         k = np.linspace(0.5, 12.0, 80)
         det = np.eye(len(k))
-        transport = ih.TransportModel(k=k, eta=np.ones_like(k), fit_error={})
+        transport = ih.TransportModel(k=k, constant=1.0)
         h = ih.forward_operator(k, transport, det)
         x_true = np.zeros(len(k))
         x_true[np.argmin(abs(k - 5.0))] = 1.0
@@ -60,6 +67,17 @@ class ReconstructionTests(unittest.TestCase):
                                    ih.ITERReconConfig(n_iter=3000, smooth_every=0))
         self.assertAlmostEqual(k[np.argmax(x)], 5.0, delta=0.3)
         self.assertAlmostEqual(x.sum(), 1.0, delta=0.05)
+
+    def test_blind_low_energy_bin_does_not_drain_neighbours(self):
+        k = np.linspace(0.5, 12.0, 100)
+        h = ih.forward_operator(k, ih.TransportModel(k=k, constant=1.0), np.eye(len(k)))
+        self.assertEqual(h[:, 0].sum(), 0.0)  # an electron at the threshold is invisible
+        x_true = np.exp(-k / 2.0)
+        rate = h @ x_true
+        x, _ = ih.reconstruct_redf(rate * 1e6 / rate.sum(), h, k, 1e6 / rate.sum())
+        self.assertEqual(len(x), len(k))
+        self.assertEqual(x[0], x[1])
+        self.assertGreater(x[1] / x_true[1], 0.9)  # 0.64 when the blind bin is kept in
 
 
 @unittest.skipUnless((ih.DATA_DIR / "detector_response.csv").exists(), "supervisor ITER data not present")
@@ -72,13 +90,15 @@ class SupervisorDataTests(unittest.TestCase):
             self.assertAlmostEqual(m["E_max_MeV"], ref, delta=0.3)
             self.assertAlmostEqual(m["I_RE_A"] / 1e4, 1.0, delta=0.1)  # paper: 10 kA beam
 
-    def test_rebuilt_rb_reproduces_single_pitch_cases(self):
-        cases = [ih.load_case(n) for n in ih.CASES]
-        tm = ih.calibrate_efficiency(cases)
-        for name in ("A_bump", "B_mono", "C_gauss"):
-            median_err, max_err, _ = tm.fit_error[name]
-            self.assertLess(median_err, 0.10)
-            self.assertLess(max_err, 0.20)
+    def test_rebuilt_rb_reproduces_every_case_with_held_out_constant(self):
+        cases = {n: ih.load_case(n) for n in ih.CASES}
+        for name, c in cases.items():
+            tm = ih.calibrate_constant([o for n, o in cases.items() if n != name])
+            model = tm.constant * (c.u * np.gradient(c.e_re)) @ ih.case_kernel(c)
+            sel = c.thin > c.thin.max() * 1e-8
+            err = np.abs(model[sel] / c.thin[sel] - 1)
+            self.assertLess(np.median(err), 0.005, name)
+            self.assertLess(err.max(), 0.035, name)
 
 
 if __name__ == "__main__":

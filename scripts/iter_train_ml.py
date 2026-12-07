@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import torch
 
-from src.iter_hxr import CASES, calibrate_efficiency, forward_operator, load_case, load_detector_response
+from src.iter_hxr import CASES, calibrate_constant, forward_operator, load_case, load_detector_response
 from src.iter_ml_model import InputNormalizer, TrainConfig, UNet1D, loss_fn, save_checkpoint, scale_target
 
 REPO = Path(__file__).resolve().parents[1]
@@ -26,9 +26,9 @@ OUT = REPO / "results" / "iter" / "ml"
 
 
 def nominal_operator() -> np.ndarray:
-    """H at the reconstruction pitch (0.1 rad), our calibrated eta, counts/s per unit density."""
+    """H at the reconstruction pitch (0.1 rad), one calibrated constant, counts/s per unit density."""
     k, det = load_detector_response()
-    tm = calibrate_efficiency([load_case(n) for n in CASES])
+    tm = calibrate_constant([load_case(n) for n in CASES])
     return forward_operator(k, tm, det)
 
 

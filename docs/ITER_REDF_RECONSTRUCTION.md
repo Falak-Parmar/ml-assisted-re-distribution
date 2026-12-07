@@ -4,6 +4,8 @@
 
 Reference: A. Patel, S. P. Pandya et al., *Reconstruction algorithm for the runaway electron energy distribution function of the ITER hard x-ray monitor*, Phys. Scr. 98, 085604 (2023). The local copy is at `notes/papers/Patel_2023_Phys_Scr_98_085604.pdf`; `notes/` is git-ignored.
 
+> **Being updated on branch `iter-redf-v2`.** `src/iter_hxr.py` now uses R_B = C · β · 3BN(a) · boosted dipole with one constant, and keeps the energy–pitch correlation of the avalanche. The R_B, ML-EM and ML numbers below are from the old 2BN + η(E″) model. Current R_B and ML-EM numbers are in `results/iter/rb_validation.md` and `results/iter/iter_reconstruction.md`. The trained ML models have not been updated yet.
+
 ## Inputs (from the supervisor, 2026-11-29)
 
 These are copied to `data/iter_hxr/` (git-ignored, like the other data):

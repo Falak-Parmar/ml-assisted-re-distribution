@@ -27,7 +27,7 @@ from src.iter_hxr import (
     CASES,
     DEFAULT_PITCH_RAD,
     ME_MEV,
-    calibrate_efficiency,
+    calibrate_constant,
     extrapolate_low_energy,
     gyro_kernel,
     load_case,
@@ -55,7 +55,7 @@ class ForwardModel:
     def __init__(self) -> None:
         self.k, self.det = load_detector_response()
         cases = [load_case(n) for n in CASES]
-        self.transport = calibrate_efficiency(cases)
+        self.transport = calibrate_constant(cases)
         self.dk = np.gradient(self.k)
         self.kernels = np.stack([gyro_kernel(E_FINE, self.k, np.array([th])) for th in PITCH_GRID])
         self.t_rec = self.k.copy()  # reconstruction / target grid (paper: 256 bins, 0.5-30 MeV)
@@ -73,7 +73,7 @@ class ForwardModel:
     def measured_rate(self, dens2d: np.ndarray, eta_scale: np.ndarray | None = None) -> np.ndarray:
         """``dens2d[e, g]``: RE density per (E_FINE bin, pitch node). Returns counts/s per deposited bin."""
         photons = np.einsum("eg,gek->k", dens2d, self.kernels)
-        eta = self.transport.eta if eta_scale is None else self.transport.eta * eta_scale
+        eta = self.transport.constant * (1.0 if eta_scale is None else eta_scale)
         return (photons * eta * self.dk) @ self.det
 
     def rebin_to_rec(self, density_fine: np.ndarray) -> np.ndarray:

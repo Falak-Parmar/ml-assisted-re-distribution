@@ -8,14 +8,13 @@ What comes from the supervisor (data/iter_hxr/): D_det (256 x 256, 0.5-30 MeV,
 0.5 MeV threshold already applied), four test REDFs with their thin-target and
 measured spectra.
 
-What we rebuild: R_B. It is not supplied as a matrix, so it is modelled as
-    R_B(E', E'') = eta(E'') * beta(E') * <d2sigma/dE'' dOmega>_gyro(E', E''; pitch, view = 90 deg)
-with the Koch & Motz 2BN Bethe-Heitler cross-section, averaged over gyro-phase for a
-line of sight perpendicular to B. eta(E'') lumps every factor that depends only on
-photon energy (shield transmission, crystal absorption, A_det * Omega_det * chord,
-plasma composition); it is calibrated on the supervisor's thin-target spectra.
-This reproduces their spectra to about 2-10 % (see scripts/iter_validate_rb.py);
-an exact match needs their generator code.
+What we rebuild: R_B. It is not supplied as a matrix, but their thin-target spectra follow
+    R_B(E', E'') = C * beta(E') * S(E', E'') * <A(beta, cos psi)>_gyro,pitch
+with S the Koch & Motz 3BN(a) cross-section, A a Lorentz-boosted dipole, a line of
+sight perpendicular to B, and one constant C for all energies and cases. There is no
+fitted efficiency curve. The form was found by comparing candidate formulas on the four
+supervisor cases, so it is an identification of their generator, not independent physics.
+Residuals: at most 3.3 %, largest at low photon energy (see scripts/iter_validate_rb.py).
 
 EXPERIMENTAL / RESEARCH CODE: synthetic ITER configuration, not ADITYA-U.
 """
@@ -23,7 +22,6 @@ EXPERIMENTAL / RESEARCH CODE: synthetic ITER configuration, not ADITYA-U.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -63,11 +61,6 @@ class ITERCase:
     meas_per_mev: np.ndarray  # counts s^-1 MeV^-1
     meas_per_bin: np.ndarray  # counts s^-1 per bin
 
-    @property
-    def pitch_weights(self) -> np.ndarray:
-        w = self.dens2d.sum(axis=0)
-        return w / w.sum()
-
 
 def load_detector_response(data_dir: Path = DATA_DIR) -> tuple[np.ndarray, np.ndarray]:
     """Return (k grid, D) with ``D[j, m]`` = probability that a photon in bin j deposits in bin m."""
@@ -105,63 +98,45 @@ def load_case(name: str, data_dir: Path = DATA_DIR) -> ITERCase:
 # ---------------------------------------------------------------------------
 
 
-def ddcs_2bn(t_mev, k_mev, cos0):
-    """Koch & Motz 2BN double-differential cross-section, up to a constant factor.
+def sigma_3bna(t_mev, k_mev) -> np.ndarray:
+    """Koch & Motz 3BN(a) angle-integrated cross-section dsigma/dk, up to a constant factor.
 
-    ``t_mev`` electron kinetic energy, ``k_mev`` photon energy, ``cos0`` cosine of
-    the angle between electron velocity and photon direction. Born approximation,
-    no screening (adequate for a fully ionised plasma). Zero for k >= T.
+    ``t_mev`` electron kinetic energy, ``k_mev`` photon energy. Zero for k >= T, clipped at 0.
     """
-    t_mev, k_mev, cos0 = np.broadcast_arrays(
-        np.asarray(t_mev, float), np.asarray(k_mev, float), np.asarray(cos0, float)
-    )
+    t_mev, k_mev = np.broadcast_arrays(np.asarray(t_mev, float), np.asarray(k_mev, float))
     e0 = 1.0 + t_mev / ME_MEV
     k = k_mev / ME_MEV
-    e = e0 - k
-    ok = e > 1.0 + 1e-9
-    e = np.where(ok, e, 2.0)
-    p0 = np.sqrt(e0**2 - 1)
-    p = np.sqrt(e**2 - 1)
-    s2 = 1 - cos0**2
-    d0 = e0 - p0 * cos0
-    q2 = p0**2 + k**2 - 2 * p0 * k * cos0
-    q = np.sqrt(q2)
-    big_l = np.log((e * e0 - 1 + p * p0) / (e * e0 - 1 - p * p0))
-    eps = np.log((e + p) / (e - p))
-    eps_q = np.log((q + p) / np.abs(q - p))
-    bracket = (
-        8 * s2 * (2 * e0**2 + 1) / (p0**2 * d0**4)
-        - 2 * (5 * e0**2 + 2 * e * e0 + 3) / (p0**2 * d0**2)
-        - 2 * (p0**2 - k**2) / (q2 * d0**2)
-        + 4 * e / (p0**2 * d0)
-        + (big_l / (p * p0))
-        * (
-            4 * e0 * s2 * (3 * k - p0**2 * e) / (p0**2 * d0**4)
-            + 4 * e0**2 * (e0**2 + e**2) / (p0**2 * d0**2)
-            + (2 - 2 * (7 * e0**2 - 3 * e * e0 + e**2)) / (p0**2 * d0**2)
-            + 2 * k * (e0**2 + e * e0 - 1) / (p0**2 * d0)
-        )
-        - 4 * eps / (p * d0)
-        + (eps_q / (p * q)) * (4 / d0**2 - 6 * k / d0 - 2 * k * (p0**2 - k**2) / (q2 * d0))
-    )
-    val = (p / p0) / k * bracket
+    ok = k_mev < t_mev
+    e = np.where(ok, e0 - k, 1.0)
+    r = e / e0
+    val = 4 / k * (1 + r**2 - 2 * r / 3) * (np.log(2 * e0 * e / k) - 0.5)
     return np.where(ok, np.clip(val, 0.0, None), 0.0)
+
+
+def boosted_dipole(beta, cos_psi) -> np.ndarray:
+    """Dipole pattern 3/(16 pi) (1 + cos^2) in the electron frame, boosted to the lab (integrates to 1)."""
+    beta, c = np.asarray(beta, float), np.asarray(cos_psi, float)
+    doppler = 1 - beta * c
+    c_rest = (c - beta) / doppler
+    return 3 / (16 * np.pi) * (1 + c_rest**2) * (1 - beta**2) / doppler**2
 
 
 def beta_of(t_mev: np.ndarray) -> np.ndarray:
     return np.sqrt(1 - 1 / (1 + np.asarray(t_mev, float) / ME_MEV) ** 2)
 
 
-@lru_cache(maxsize=8)
-def _cos_grid(n: int = 160) -> np.ndarray:
-    # dense near |cos| = 1 where the relativistic emission cone lives
-    u = np.linspace(-1, 1, n)
-    return np.sign(u) * (1 - (1 - np.abs(u)) ** 3)
+def angular_factor(t: np.ndarray, pitches: np.ndarray, n_phi: int = 96) -> np.ndarray:
+    """``A[i, j]``: gyro-averaged emission towards a line of sight perpendicular to B.
 
-
-def _ddcs_table(t: np.ndarray, k: np.ndarray, cgrid: np.ndarray) -> np.ndarray:
-    tt, kk, cc = np.meshgrid(t, k, cgrid, indexing="ij")
-    return ddcs_2bn(tt, kk, cc)
+    For pitch angle ``theta`` and gyro-phase ``phi``, the angle psi between the electron
+    velocity and the line of sight satisfies cos psi = sin(theta) cos(phi).
+    """
+    phi = (np.arange(n_phi) + 0.5) * np.pi / n_phi  # symmetric in phi -> [0, pi]
+    beta = beta_of(np.atleast_1d(t))[:, None]
+    return np.stack(
+        [boosted_dipole(beta, np.sin(th) * np.cos(phi)[None, :]).mean(axis=1) for th in np.atleast_1d(pitches)],
+        axis=1,
+    )
 
 
 def gyro_kernel(
@@ -171,83 +146,58 @@ def gyro_kernel(
     weights: np.ndarray | None = None,
     n_phi: int = 96,
 ) -> np.ndarray:
-    """``K[i, j] = beta(T_i) * <DDCS(T_i, k_j, cos psi)>`` for a line of sight perpendicular to B.
+    """``K[i, j] = beta(T_i) * S(T_i, k_j) * <A>_i``, averaged over gyro-phase and pitch.
 
-    For an electron with pitch angle ``theta`` and gyro-phase ``phi``, the angle psi
-    between its velocity and the line of sight satisfies cos psi = sin(theta) cos(phi).
-    The kernel is averaged over phi and over ``pitches`` with ``weights``.
+    ``weights`` is either one pitch distribution for all energies, shape (n_pitch,), or
+    one per energy, shape (n_t, n_pitch). Use the latter when pitch depends on energy.
     """
-    t = np.asarray(t, float)
-    k = np.asarray(k, float)
+    t = np.atleast_1d(np.asarray(t, float))
     pitches = np.atleast_1d(np.asarray(pitches, float))
-    weights = np.ones(len(pitches)) if weights is None else np.asarray(weights, float)
-    weights = weights / weights.sum()
-
-    cgrid = _cos_grid()
-    table = _ddcs_table(t, k, cgrid)  # (T, k, c)
-    phi = (np.arange(n_phi) + 0.5) * np.pi / n_phi  # symmetric in phi -> [0, pi]
-    out = np.zeros((len(t), len(k)))
-    for th, w in zip(pitches, weights):
-        if w == 0:
-            continue
-        c = np.sin(th) * np.cos(phi)
-        idx = np.clip(np.searchsorted(cgrid, c) - 1, 0, len(cgrid) - 2)
-        f = (c - cgrid[idx]) / (cgrid[idx + 1] - cgrid[idx])
-        vals = table[:, :, idx] * (1 - f) + table[:, :, idx + 1] * f
-        out += w * vals.mean(axis=2)
-    return out * beta_of(t)[:, None]
+    w = np.ones(len(pitches)) if weights is None else np.asarray(weights, float)
+    w = np.broadcast_to(w, (len(t), len(pitches)))
+    ang = (angular_factor(t, pitches, n_phi) * w).sum(axis=1) / w.sum(axis=1)
+    return (beta_of(t) * ang)[:, None] * sigma_3bna(t[:, None], np.asarray(k, float)[None, :])
 
 
-def case_kernel(case: ITERCase, t: np.ndarray | None = None, n_pitch_max: int = 40) -> np.ndarray:
-    """Kernel for a case's own (true) pitch distribution on grid ``t`` (default: its RE grid)."""
-    t = case.e_re if t is None else t
-    w = case.pitch_weights
-    th = case.theta
-    if len(th) > n_pitch_max:  # coarsen pitch sampling, weight-preserving
-        edges = np.linspace(0, len(th), n_pitch_max + 1).astype(int)
-        th = np.array([np.average(th[a:b], weights=w[a:b] + 1e-300) for a, b in zip(edges[:-1], edges[1:])])
-        w = np.add.reduceat(w, edges[:-1])
-    return gyro_kernel(t, case.k, th, w)
+def case_kernel(case: ITERCase, t: np.ndarray | None = None) -> np.ndarray:
+    """Kernel using the case's own pitch distribution at each energy (default grid: its RE grid).
+
+    Energy and pitch are correlated in the avalanche (mean pitch 0.51 rad at 0.5 MeV,
+    0.10 rad at 30 MeV), so each energy row keeps its own pitch weights.
+    """
+    t = case.e_re if t is None else np.asarray(t, float)
+    if len(case.theta) == 1:
+        return gyro_kernel(t, case.k, case.theta)
+    row_sum = case.dens2d.sum(axis=1)
+    filled = row_sum > 0
+    cond = case.dens2d[filled] / row_sum[filled, None]  # p(theta | E)
+    weights = np.stack([np.interp(t, case.e_re[filled], col) for col in cond.T], axis=1)
+    return gyro_kernel(t, case.k, case.theta, weights)
 
 
 # ---------------------------------------------------------------------------
-# Efficiency calibration and forward operator
+# Absolute constant and forward operator
 # ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class TransportModel:
     k: np.ndarray
-    eta: np.ndarray  # photon-energy-only factor, absorbs all absolute constants
-    fit_error: dict  # case -> median / max relative error of thin-target spectrum
+    constant: float  # thin-target photons/s/MeV per (m^-3 * kernel)
 
 
-def calibrate_efficiency(cases: list[ITERCase], significance: float = 1e-9) -> TransportModel:
-    """Least-squares eta(k) such that eta(k) * sum_E U K = thin(k) over all cases.
+def calibrate_constant(cases: list[ITERCase], significance: float = 1e-8) -> TransportModel:
+    """One constant C with C * sum_E density * K = thin(k).
 
-    Log-space average: each case counts equally at each k, but only where its
-    spectrum is significant (``thin > significance * max(thin)``); otherwise
-    numerically tiny tails (1e-60) would dominate the fit. 1e-9 keeps the avalanche case up to 30 MeV (2.7e-7 of its peak).
+    Mean log-ratio per case over bins with ``thin > significance * max(thin)``, then the
+    mean over cases. Leave the case under test out of ``cases`` to avoid leakage.
     """
-    k = cases[0].k
-    models = []
+    logs = []
     for c in cases:
-        de = np.gradient(c.e_re)
-        models.append((c.u * de) @ case_kernel(c))
-    log_ratios = []
-    for c, m in zip(cases, models):
-        good = (m > 0) & (c.thin > significance * c.thin.max())
-        log_ratios.append(np.where(good, np.log(np.where(good, c.thin, 1) / np.where(good, m, 1)), np.nan))
-    stacked = np.vstack(log_ratios)
-    if np.isnan(stacked).all(axis=0).any():
-        raise ValueError("Some photon-energy bins have no significant calibration data")
-    eta = np.exp(np.nanmean(stacked, axis=0))
-    errors = {}
-    for c, m in zip(cases, models):
-        sel = c.thin > c.thin.max() * 1e-8
-        rel = np.abs(eta[sel] * m[sel] / c.thin[sel] - 1)
-        errors[c.name] = (float(np.median(rel)), float(rel.max()), float(k[sel].max()))
-    return TransportModel(k=k, eta=eta, fit_error=errors)
+        model = (c.u * np.gradient(c.e_re)) @ case_kernel(c)
+        good = (model > 0) & (c.thin > significance * c.thin.max())
+        logs.append(np.log(c.thin[good] / model[good]).mean())
+    return TransportModel(k=cases[0].k, constant=float(np.exp(np.mean(logs))))
 
 
 def forward_operator(
@@ -256,12 +206,16 @@ def forward_operator(
     detector: np.ndarray,
     pitches: np.ndarray = np.array([DEFAULT_PITCH_RAD]),
     pitch_weights: np.ndarray | None = None,
+    kernel: np.ndarray | None = None,
 ) -> np.ndarray:
-    """``H[m, i]``: counts s^-1 in deposited bin m per m^-3 of REs in energy bin i."""
+    """``H[m, i]`` = h_T = R_B x D: counts s^-1 in deposited bin m per m^-3 of REs in energy bin i.
+
+    Pass ``kernel`` (e.g. ``case_kernel(case, t_rec)``) to override the assumed pitch.
+    """
     k = transport.k
     dk = np.gradient(k)
-    kern = gyro_kernel(t_rec, k, pitches, pitch_weights)  # (T, k)
-    photons_per_bin = kern * transport.eta[None, :] * dk[None, :]  # photons/s per k-bin per m^-3
+    kern = gyro_kernel(t_rec, k, pitches, pitch_weights) if kernel is None else kernel  # (T, k)
+    photons_per_bin = kern * transport.constant * dk[None, :]  # photons/s per k-bin per m^-3
     return (photons_per_bin @ detector).T  # (m, T)
 
 
@@ -340,8 +294,19 @@ def reconstruct_redf(
 
     ``h`` is ``forward_operator`` output (counts/s per m^-3); ``live_time_s`` converts it
     to counts so the result is an absolute RE density.
+
+    Electrons at the 0.5 MeV threshold give no counts at all. Such blind bins at the low
+    end are left out of the ML-EM: kept in, they are zeroed every iteration and drain the
+    bins above them through the smoothing. They get the density of the lowest visible bin
+    (the paper's low-energy rule). ``MLEMResult.x`` covers the visible bins only.
     """
     from src.mlem import run_mlem
 
-    res = run_mlem(np.asarray(counts, float), h * live_time_s, n_iter=config.n_iter, smooth_every=config.smooth_every)
-    return res.x, res
+    visible = np.flatnonzero(h.sum(axis=0) > 0)
+    if visible.size == 0:
+        raise ValueError("Forward operator has no sensitivity to any RE energy bin")
+    first = int(visible[0])
+    res = run_mlem(
+        np.asarray(counts, float), h[:, first:] * live_time_s, n_iter=config.n_iter, smooth_every=config.smooth_every
+    )
+    return np.concatenate([np.full(first, res.x[0]), res.x]), res
