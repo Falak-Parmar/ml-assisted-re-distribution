@@ -73,7 +73,7 @@ def main() -> None:
         transport = calibrate_constant([c for n, c in cases.items() if n != name])
         operators = {"0.1 rad": forward_operator(t_rec, transport, det, pitches=np.array([CONFIG.pitch_rad]))}
         if len(case.theta) > 1:  # reference only: the true pitch is not known in an experiment
-            operators["true"] = forward_operator(t_rec, transport, det, kernel=case_kernel(case, t_rec))
+            operators["true"] = forward_operator(t_rec, transport, det, kernel_fn=lambda t, c=case: case_kernel(c, t))
         for (pitch, h), n_counts in itertools.product(operators.items(), COUNT_LEVELS):
             live = n_counts / rate.sum()
             rng = np.random.default_rng(1000 + ci)

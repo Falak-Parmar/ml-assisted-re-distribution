@@ -21,6 +21,7 @@ EXPERIMENTAL / RESEARCH CODE: synthetic ITER configuration, not ADITYA-U.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -206,16 +207,23 @@ def forward_operator(
     detector: np.ndarray,
     pitches: np.ndarray = np.array([DEFAULT_PITCH_RAD]),
     pitch_weights: np.ndarray | None = None,
-    kernel: np.ndarray | None = None,
+    kernel_fn: Callable[[np.ndarray], np.ndarray] | None = None,
+    n_sub: int = 20,
 ) -> np.ndarray:
     """``H[m, i]`` = h_T = R_B x D: counts s^-1 in deposited bin m per m^-3 of REs in energy bin i.
 
-    Pass ``kernel`` (e.g. ``case_kernel(case, t_rec)``) to override the assumed pitch.
+    The kernel is averaged over ``n_sub`` points across each RE energy bin. Using only the
+    bin centre gave a 9 % bias for soft REDFs, because sensitivity rises steeply above 0.5 MeV.
+    Pass ``kernel_fn`` (e.g. ``lambda t: case_kernel(case, t)``) to override the assumed pitch.
     """
+    t_rec = np.asarray(t_rec, float)
     k = transport.k
-    dk = np.gradient(k)
-    kern = gyro_kernel(t_rec, k, pitches, pitch_weights) if kernel is None else kernel  # (T, k)
-    photons_per_bin = kern * transport.constant * dk[None, :]  # photons/s per k-bin per m^-3
+    if kernel_fn is None:
+        kernel_fn = lambda t: gyro_kernel(t, k, pitches, pitch_weights)  # noqa: E731
+    offsets = (np.arange(n_sub) + 0.5) / n_sub - 0.5  # in bin widths
+    width = np.gradient(t_rec)
+    kern = sum(kernel_fn(t_rec + f * width) for f in offsets) / n_sub  # (T, k)
+    photons_per_bin = kern * transport.constant * np.gradient(k)[None, :]  # photons/s per k-bin per m^-3
     return (photons_per_bin @ detector).T  # (m, T)
 
 
@@ -295,8 +303,8 @@ def reconstruct_redf(
     ``h`` is ``forward_operator`` output (counts/s per m^-3); ``live_time_s`` converts it
     to counts so the result is an absolute RE density.
 
-    Electrons at the 0.5 MeV threshold give no counts at all. Such blind bins at the low
-    end are left out of the ML-EM: kept in, they are zeroed every iteration and drain the
+    RE bins entirely below the 0.5 MeV threshold give no counts at all. Such blind bins at
+    the low end are left out of the ML-EM: kept in, they are zeroed every iteration and drain the
     bins above them through the smoothing. They get the density of the lowest visible bin
     (the paper's low-energy rule). ``MLEMResult.x`` covers the visible bins only.
     """

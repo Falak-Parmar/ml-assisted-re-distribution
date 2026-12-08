@@ -68,16 +68,27 @@ class ReconstructionTests(unittest.TestCase):
         self.assertAlmostEqual(k[np.argmax(x)], 5.0, delta=0.3)
         self.assertAlmostEqual(x.sum(), 1.0, delta=0.05)
 
-    def test_blind_low_energy_bin_does_not_drain_neighbours(self):
+    def test_blind_low_energy_bins_do_not_drain_neighbours(self):
         k = np.linspace(0.5, 12.0, 100)
-        h = ih.forward_operator(k, ih.TransportModel(k=k, constant=1.0), np.eye(len(k)))
-        self.assertEqual(h[:, 0].sum(), 0.0)  # an electron at the threshold is invisible
-        x_true = np.exp(-k / 2.0)
+        t = np.arange(0.2, 12.0, 0.116)  # first bins lie entirely below the threshold
+        h = ih.forward_operator(t, ih.TransportModel(k=k, constant=1.0), np.eye(len(k)))
+        first = int(np.flatnonzero(h.sum(axis=0) > 0)[0])
+        self.assertGreater(first, 0)
+        x_true = np.exp(-t / 2.0)
         rate = h @ x_true
-        x, _ = ih.reconstruct_redf(rate * 1e6 / rate.sum(), h, k, 1e6 / rate.sum())
-        self.assertEqual(len(x), len(k))
-        self.assertEqual(x[0], x[1])
-        self.assertGreater(x[1] / x_true[1], 0.9)  # 0.64 when the blind bin is kept in
+        x, _ = ih.reconstruct_redf(rate * 1e6 / rate.sum(), h, t, 1e6 / rate.sum())
+        self.assertEqual(len(x), len(t))
+        np.testing.assert_array_equal(x[:first], x[first])
+        self.assertGreater(x[first + 1] / x_true[first + 1], 0.9)
+
+    def test_forward_operator_averages_over_re_bins(self):
+        k = np.linspace(0.5, 4.0, 31)
+        tm = ih.TransportModel(k=k, constant=1.0)
+        coarse = np.arange(0.5, 4.0, 0.116)
+        fine = (coarse[:, None] + 0.116 * ((np.arange(200) + 0.5) / 200 - 0.5)).ravel()
+        exact = (ih.gyro_kernel(fine, k, np.array([0.1])) * np.gradient(k)).sum(axis=1).reshape(-1, 200).mean(axis=1)
+        got = ih.forward_operator(coarse, tm, np.eye(len(k))).sum(axis=0)
+        np.testing.assert_allclose(got[1:], exact[1:], rtol=0.02)
 
 
 @unittest.skipUnless((ih.DATA_DIR / "detector_response.csv").exists(), "supervisor ITER data not present")
