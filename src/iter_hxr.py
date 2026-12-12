@@ -271,23 +271,36 @@ def redf_metrics(e: np.ndarray, density_per_bin: np.ndarray, tail_fraction: floa
 
 @dataclass(frozen=True)
 class ITERReconConfig:
-    """Settings chosen on the four test cases (as the paper does in its fig. 10).
+    """Settings chosen on the four supervisor cases and the professor's test shape.
 
-    n_iter=2000 / smooth_every=20 gave the best E_max and beam-energy accuracy for
-    cases A-C at 1e4-1e5 counts; the paper's l=100 behaves similarly. The pitch
-    angle is assumed (not reconstructed): 0.1 rad, as in the 1D test cases.
+    smooth_every=100 (the paper's l=100). Each smoothing pushes a sharp high-energy edge
+    upward, which biases E_max high even on noise-free data: +18.8 % for the professor's
+    2.5 MeV cut-off at l=20, +11.7 % at l=100, 1e5 counts. l=20 looked best only under the
+    paper's noise recipe, whose zeroed tail channels bias E_max low and hid that bias.
+    With plain Poisson noise l=100 keeps every case within 15 % (worst: Gaussian at 1e4
+    counts, -14.7 %) without changing beam energy or n_RE by more than ~2 %.
+    The pitch angle is assumed (not reconstructed): 0.1 rad, as in the 1D test cases.
     """
 
     n_iter: int = 2000
-    smooth_every: int = 20
+    smooth_every: int = 100
     pitch_rad: float = DEFAULT_PITCH_RAD
     e_floor_mev: float = 0.05  # low-energy extrapolation limit for n_RE / current
 
 
-def simulate_counts(rate_per_bin: np.ndarray, total_counts: float, rng: np.random.Generator) -> np.ndarray:
-    """Paper section 5: scale to ``total_counts``, drop bins with < 1 expected count, add Poisson noise."""
+def simulate_counts(
+    rate_per_bin: np.ndarray, total_counts: float, rng: np.random.Generator, paper_recipe: bool = False
+) -> np.ndarray:
+    """Scale to ``total_counts`` expected counts and draw Poisson counts in every bin.
+
+    ``paper_recipe=True`` follows Patel et al. 2023 section 5 and first zeroes bins with
+    < 1 expected count. No detector does that: it removes the high-energy tail channels
+    and tells ML-EM there are no electrons there, biasing E_max low (avalanche at 1e5
+    counts: -32 % vs -5 % with plain Poisson). Use it only to compare with the paper's tables.
+    """
     lam = np.asarray(rate_per_bin, float) * total_counts / float(np.sum(rate_per_bin))
-    lam = np.where(lam >= 1.0, lam, 0.0)
+    if paper_recipe:
+        lam = np.where(lam >= 1.0, lam, 0.0)
     return rng.poisson(lam).astype(float)
 
 

@@ -48,10 +48,16 @@ class MetricTests(unittest.TestCase):
         self.assertTrue(np.allclose(n2[: len(e2) - 3], 3.0))
         self.assertGreaterEqual(e2[0], 0.2 - 1e-9)
 
-    def test_simulate_counts_drops_sub_count_bins(self):
-        rate = np.array([1e-6, 1.0, 10.0, 100.0])
-        y = ih.simulate_counts(rate, total_counts=111.0, rng=np.random.default_rng(0))
+    def test_simulate_counts_paper_recipe_drops_sub_count_bins(self):
+        rate = np.array([0.5, 1.0, 10.0, 100.0])
+        y = ih.simulate_counts(rate, total_counts=111.5, rng=np.random.default_rng(0), paper_recipe=True)
         self.assertEqual(y[0], 0.0)
+
+    def test_simulate_counts_default_keeps_sub_count_bins(self):
+        rate = np.array([0.5, 1.0, 10.0, 100.0])
+        rng = np.random.default_rng(0)
+        y = np.array([ih.simulate_counts(rate, total_counts=111.5, rng=rng) for _ in range(400)])
+        self.assertAlmostEqual(y[:, 0].mean(), 0.5, delta=0.1)
 
 
 class ReconstructionTests(unittest.TestCase):

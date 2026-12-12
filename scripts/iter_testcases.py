@@ -4,8 +4,8 @@ Input: a folder with RE_energy.txt (eV), NO_RE.txt and RE_Zeff*_ne*_te*_GmaC*.tx
   REDF -> R_B (src/iter_hxr.py) -> supervisor's ITER detector response -> measured spectrum -> ML-EM -> REDF
 
 Bremsstrahlung scales with the target plasma, sum(n_i Z_i^2) = ne * Zeff. The constant in R_B was
-calibrated on spectra made for one reference plasma: Zeff = 2 (Patel et al. 2023), density not stated.
-``--ne-ref`` sets that density. It changes every absolute rate by the same factor, not the shapes.
+calibrated on spectra made for one reference plasma: Zeff = 2.5 and thermal density ne = 1e20 m^-3
+(professor, 2026-12-12; this replaces Zeff = 2 from Patel et al. 2023 and 6e19 from 2026-12-09). ``--ne-ref`` sets that density. It changes every absolute rate by the same factor, not the shapes.
 
 The same R_B makes and inverts the spectra, so this tests ML-EM, not R_B.
 Writes results/iter/testcases/. EXPERIMENTAL.
@@ -41,7 +41,7 @@ from src.iter_hxr import (
 )
 
 OUT = REPO / "results" / "iter" / "testcases"
-ZEFF_REF = 2.0
+ZEFF_REF = 2.5
 COUNT_LEVELS = (1e4, 1e5, 1e6)
 N_SEEDS = 10
 VISIBLE_MEV = 0.6  # REDF is compared from the first RE bin centred above this energy
@@ -51,7 +51,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("folder", nargs="?", type=Path, default=REPO.parent / "testcases")
     ap.add_argument("--pitch", type=float, default=DEFAULT_PITCH_RAD, help="RE pitch angle, rad")
-    ap.add_argument("--ne-ref", type=float, default=1e19, help="density behind the R_B constant, m^-3 (ASSUMED)")
+    ap.add_argument("--ne-ref", type=float, default=1e20, help="thermal density behind the R_B constant, m^-3")
     args = ap.parse_args()
 
     k, det = load_detector_response()
@@ -68,7 +68,7 @@ def main() -> None:
         "# X-ray spectra for the professor's test cases",
         "",
         f"ITER detector response, pitch {args.pitch} rad. Rates assume the R_B constant belongs to a plasma with "
-        f"ne = {args.ne_ref:.0e} m^-3 (not confirmed) and Zeff = 2; they scale as 1 / ne_ref.",
+        f"thermal ne = {args.ne_ref:.0e} m^-3 and Zeff = {ZEFF_REF}; they scale as 1 / (ne_ref * Zeff_ref).",
         "",
         "| Case | REs above 0.5 MeV (m^-3) | photons entering detector /s | measured counts /s | time for 1e5 counts |",
         "|---|---|---|---|---|",
@@ -77,7 +77,7 @@ def main() -> None:
     for path in [args.folder / "NO_RE.txt", *sorted(args.folder.glob("RE_Z*.txt"))]:
         u = np.loadtxt(path) * 1e12  # cm^-3 eV^-1 -> m^-3 MeV^-1
         m = re.match(r"RE_Zeff([\d.]+)_ne([\d.]+e\d+)_", path.name)
-        zeff, ne = (float(m[1]), float(m[2]) * 1e6) if m else (1.0, 1e19)  # NO_RE: no signal either way
+        zeff, ne = (float(m[1]), float(m[2]) * 1e6) if m else (1.0, 1e19)  # names give ne in cm^-3; NO_RE: no signal either way
         target = zeff * ne / (ZEFF_REF * args.ne_ref)
         thin = target * (u * de) @ kern  # photons/s/MeV
         meas = (thin * dk) @ det  # counts/s per bin
