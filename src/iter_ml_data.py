@@ -2,7 +2,8 @@
 
 Each sample: random REDF (one of the paper's families, random parameters and pitch)
 -> rebuilt R_B (src/iter_hxr.py) with a random smooth efficiency perturbation
--> supervisor's D_det -> scale to a random total count -> drop bins < 1 count -> Poisson.
+-> supervisor's D_det -> scale to a random total count -> Poisson in every bin
+(``paper_noise=True``: first drop bins < 1 expected count, as in Patel et al. 2023; biases E_max low).
 
 Families (Patel et al. 2023, fig. 16 / eqs. 8-11), parameter ranges widened around the paper's values:
   bump       A: exponential bulk + Gaussian bump (eq. 8)
@@ -47,6 +48,7 @@ class GeneratorConfig:
     pitch_range: tuple[float, float] = (0.05, 0.25)  # rad, for 1D families
     eta_jitter: float = 0.05  # std of smooth log-efficiency perturbation
     family_probs: tuple[float, float, float] = (1 / 3, 1 / 3, 1 / 3)
+    paper_noise: bool = False  # True: zero bins with < 1 expected count first (old datasets)
 
 
 class ForwardModel:
@@ -175,7 +177,8 @@ def sample_one(fm: ForwardModel, cfg: GeneratorConfig, rng: np.random.Generator)
     rate = fm.measured_rate(dens2d, smooth_eta_perturbation(fm.k, cfg.eta_jitter, rng))
     n_counts = float(np.exp(rng.uniform(*np.log(cfg.counts_range))))
     lam = rate * n_counts / rate.sum()
-    lam = np.where(lam >= 1.0, lam, 0.0)
+    if cfg.paper_noise:
+        lam = np.where(lam >= 1.0, lam, 0.0)
     y = rng.poisson(lam).astype(np.float32)
 
     target = fm.rebin_to_rec(density_fine)

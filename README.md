@@ -8,6 +8,10 @@ detector measurements.
 Based on the diagnostic methodology for fast ions and runaway electrons in tokamaks
 described by **A.E. Shevelev et al. (2013)**.
 
+## ITER runaway-electron work (branch `iter-redf-v2`)
+
+A separate, experimental line of work: reconstructing the runaway electron energy distribution from the ITER hard X-ray monitor's measured spectrum (ML-EM, with an ML ensemble as research). Current state, results, how to run it and the ML handoff: [`ITER_UPDATE.md`](ITER_UPDATE.md). Full background: [`docs/ITER_REDF_RECONSTRUCTION.md`](docs/ITER_REDF_RECONSTRUCTION.md).
+
 ## Scientific context
 
 The forward process is a Fredholm integral equation of the first kind:
@@ -56,8 +60,7 @@ notebook, and the v3 ML notebooks. They are not yet a complete packaged pipeline
 - `archive/` &mdash; superseded notebooks and exploratory plots, kept for reference only; note that `archive/README.md` still names `Stage2_RealDRF_MLEM.ipynb` as the mainline, which is stale relative to the current branch state
 - `falak-reference-code/` &mdash; older external/reference DeGaSum implementation with its own code, model, notes, and outputs; not the active top-level workflow
 
-There is no `docs/` directory in the current worktree. Older notebook references to
-`docs/...` are stale unless those files are restored from git history.
+`docs/` holds the project notes and the ITER REDF write-up (`docs/ITER_REDF_RECONSTRUCTION.md`).
 
 ## Setup
 
