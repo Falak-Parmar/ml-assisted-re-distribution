@@ -1,0 +1,464 @@
+﻿=== src/__init__.py ===
+=== src/degasum.py ===
+  16: from __future__ import annotations
+  18: from dataclasses import dataclass, replace
+  20: import numpy as np
+  22: from src.mlem import chi2_reduced, data_region_mask, poisson_deviance_reduced, run_mlem
+  23: from src.response_matrix import ResponseMatrix
+  27: class DeGaSumConfig:
+  51: BASELINE_CONFIG = DeGaSumConfig(grid_step_keV=10.0, smooth_every=0, max_iter=300, stop_tol=None)
+  55: class DeGaSumResult:
+  69: def _shift_column(col: np.ndarray, e_meas: np.ndarray, delta_keV: float) -> np.ndarray:
+  76: def refine_true_grid(
+  98:     e_true = np.asarray(matrix.e_true_keV, dtype=float)
+  99:     e_meas = np.asarray(matrix.e_meas_keV, dtype=float)
+ 101:     e_hi = e_true[-1] if e_max_keV is None else min(float(e_max_keV), e_true[-1])
+ 102:     native_step = float(np.min(np.diff(e_true)))
+ 105:         keep = e_true <= e_hi + 1e-9
+ 109:             e_true_keV=e_true[keep],
+ 110:             interaction_probability=None
+ 115:     e_fine = np.arange(e_true[0], e_hi + 1e-9, step_keV)
+ 116:     h_fine = np.zeros((h.shape[0], len(e_fine)))
+ 117:     col_sums = h.sum(axis=0)
+ 124:         col = (1 - t) * _shift_column(h[:, j], e_meas, e - e_true[j]) + t * _shift_column(
+ 127:         target = (1 - t) * col_sums[j] + t * col_sums[j + 1]
+ 131:     p_int = None
+ 133:         p_int = np.interp(e_fine, e_true, np.asarray(matrix.interaction_probability, dtype=float))
+ 138: def align_measurement(
+ 151:     counts = np.asarray(counts, dtype=float)
+ 152:     e_counts_keV = np.asarray(e_counts_keV, dtype=float)
+ 165:     fit_mask = np.zeros(len(em), dtype=bool)
+ 170: def build_operator(matrix: ResponseMatrix, config: DeGaSumConfig, n_measured: int) -> ResponseMatrix:
+ 173:     mca_top = em[n_measured - 1] + 0.5 * (em[1] - em[0])
+ 174:     e_max = mca_top if config.e_true_max_keV is None else min(config.e_true_max_keV, mca_top)
+ 178: def reconstruct(
+ 189:         operator = build_operator(matrix, config, len(counts))
+ 191:     res = run_mlem(
+ 194:         n_iter=config.max_iter,
+ 195:         smooth_every=config.smooth_every,
+ 196:         final_smooth=config.final_smooth,
+ 197:         fit_mask=fit_mask,
+ 198:         stop_tol=config.stop_tol,
+ 202:     x_incident = (
+ 205:     y_pred = operator.h @ x
+ 206:     score = data_region_mask(y, fit_mask)
+ 208:         e_true_keV=operator.e_true_keV,
+ 210:         x_incident=x_incident,
+ 212:         y_pred=y_pred,
+ 213:         fit_mask=fit_mask,
+ 215:         deviance_red=poisson_deviance_reduced(y, y_pred, mask=score),
+ 216:         n_iter_used=res.n_iter_used,
+ 218:         operator=operator,
+ 222: def integrate_lines(
+ 234:     centers = np.asarray(centers_keV, dtype=float)
+ 235:     nearest = np.argmin(np.abs(e[:, None] - centers[None, :]), axis=1)
+ 236:     out = np.zeros(len(centers))
+ 238:         sel = (nearest == k) & (np.abs(e - c) <= half_width_keV)
+ 243: def mc_uncertainty(
+ 257:     rng = np.random.default_rng(seed)
+ 258:     counts = np.asarray(counts, dtype=float)
+ 259:     operator = build_operator(matrix, config, len(counts))
+ 260:     samples = []
+ 262:         resampled = rng.poisson(counts).astype(float)
+=== src/iter_hxr.py ===
+  22: from __future__ import annotations
+  24: from collections.abc import Callable
+  25: from dataclasses import dataclass
+  26: from pathlib import Path
+  28: import numpy as np
+  30: REPO = Path(__file__).resolve().parents[1]
+  31: DATA_DIR = REPO / "data" / "iter_hxr"
+  33: ME_MEV = 0.51099895
+  34: E_CHARGE = 1.602176634e-19
+  35: C_LIGHT = 2.99792458e8
+  36: MEV_TO_J = 1.602176634e-13
+  39: R_RE_M = 0.25  # RE beam radius
+  40: MAJOR_RADIUS_M = 6.2
+  43: CASES = {
+  49: DEFAULT_PITCH_RAD = 0.1  # pitch used for the 1D cases in the supervisor's files
+  53: class ITERCase:
+  66: def load_detector_response(data_dir: Path = DATA_DIR) -> tuple[np.ndarray, np.ndarray]:
+  68:     raw = np.loadtxt(data_dir / "detector_response.csv", delimiter=",")
+  75: def load_case(name: str, data_dir: Path = DATA_DIR) -> ITERCase:
+  76:     folder = data_dir / CASES.get(name, name)
+  77:     redf = np.loadtxt(folder / "hxr_forward_REDF.csv", delimiter=",")
+  78:     thin = np.loadtxt(folder / "hxr_forward_thin_target_spectrum.csv", delimiter=",")
+  79:     meas = np.loadtxt(folder / "hxr_forward_measured_spectrum.csv", delimiter=",")
+  84:         name=name,
+  85:         e_re=redf[:, 0],
+  87:         theta=np.atleast_1d(z["theta"]),
+  89:         n_re=float(z["n_RE"]),
+  91:         thin=thin[:, 1],
+  92:         meas_per_mev=meas[:, 1],
+  93:         meas_per_bin=meas[:, 2],
+ 102: def sigma_3bna(t_mev, k_mev) -> np.ndarray:
+ 113:     val = 4 / k * (1 + r**2 - 2 * r / 3) * (np.log(2 * e0 * e / k) - 0.5)
+ 117: def boosted_dipole(beta, cos_psi) -> np.ndarray:
+ 120:     doppler = 1 - beta * c
+ 121:     c_rest = (c - beta) / doppler
+ 125: def beta_of(t_mev: np.ndarray) -> np.ndarray:
+ 129: def angular_factor(t: np.ndarray, pitches: np.ndarray, n_phi: int = 96) -> np.ndarray:
+ 135:     phi = (np.arange(n_phi) + 0.5) * np.pi / n_phi  # symmetric in phi -> [0, pi]
+ 136:     beta = beta_of(np.atleast_1d(t))[:, None]
+ 139:         axis=1,
+ 143: def gyro_kernel(
+ 156:     pitches = np.atleast_1d(np.asarray(pitches, float))
+ 159:     ang = (angular_factor(t, pitches, n_phi) * w).sum(axis=1) / w.sum(axis=1)
+ 163: def case_kernel(case: ITERCase, t: np.ndarray | None = None) -> np.ndarray:
+ 172:     row_sum = case.dens2d.sum(axis=1)
+ 173:     filled = row_sum > 0
+ 174:     cond = case.dens2d[filled] / row_sum[filled, None]  # p(theta | E)
+ 175:     weights = np.stack([np.interp(t, case.e_re[filled], col) for col in cond.T], axis=1)
+ 185: class TransportModel:
+ 190: def calibrate_constant(cases: list[ITERCase], significance: float = 1e-8) -> TransportModel:
+ 196:     logs = []
+ 198:         model = (c.u * np.gradient(c.e_re)) @ case_kernel(c)
+ 199:         good = (model > 0) & (c.thin > significance * c.thin.max())
+ 204: def forward_operator(
+ 219:     t_rec = np.asarray(t_rec, float)
+ 222:         kernel_fn = lambda t: gyro_kernel(t, k, pitches, pitch_weights)  # noqa: E731
+ 223:     offsets = (np.arange(n_sub) + 0.5) / n_sub - 0.5  # in bin widths
+ 224:     width = np.gradient(t_rec)
+ 225:     kern = sum(kernel_fn(t_rec + f * width) for f in offsets) / n_sub  # (T, k)
+ 226:     photons_per_bin = kern * transport.constant * np.gradient(k)[None, :]  # photons/s per k-bin per m^-3
+ 235: def extrapolate_low_energy(e: np.ndarray, density_per_bin: np.ndarray, e_floor: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+ 238:     n_extra = int(np.floor((e[0] - e_floor) / de))
+ 241:     e_low = e[0] - de * np.arange(n_extra, 0, -1)
+ 245: def redf_metrics(e: np.ndarray, density_per_bin: np.ndarray, tail_fraction: float = 1e-3) -> dict:
+ 253:     energy = n * e
+ 254:     total = energy.sum()
+ 255:     tail = np.cumsum(energy[::-1])[::-1] / total  # fraction carried by bins >= e_i
+ 256:     above = np.flatnonzero(tail >= tail_fraction)
+ 257:     e_max = float(e[above[-1]]) if above.size else float(e[0])
+ 258:     current = E_CHARGE * C_LIGHT * float((n * beta_of(e)).sum()) * np.pi * R_RE_M**2
+ 273: class ITERReconConfig:
+ 276:     smooth_every=100 (the paper's l=100). Each smoothing pushes a sharp high-energy edge
+ 291: def simulate_counts(
+ 301:     lam = np.asarray(rate_per_bin, float) * total_counts / float(np.sum(rate_per_bin))
+ 303:         lam = np.where(lam >= 1.0, lam, 0.0)
+ 307: def reconstruct_redf(
+ 324:     from src.mlem import run_mlem
+ 326:     visible = np.flatnonzero(h.sum(axis=0) > 0)
+ 329:     first = int(visible[0])
+ 330:     res = run_mlem(
+=== src/iter_ml_data.py ===
+  19: from __future__ import annotations
+  21: from dataclasses import dataclass
+  22: from pathlib import Path
+  24: import numpy as np
+  26: from src.iter_hxr import (
+  38: FAMILIES = ("bump", "gaussian", "avalanche")
+  39: E_FINE = np.round(np.arange(0.1, 35.0 + 1e-9, 0.1), 10)  # generation grid (as supervisor)
+  40: PITCH_GRID = np.concatenate([[0.005], np.geomspace(0.01, 1.4, 31)])  # kernel pitch nodes, rad
+  41: METRIC_KEYS = ("E_max_MeV", "beam_energy_MeV_m3", "n_RE_m3", "I_RE_A")
+  45: class GeneratorConfig:
+  52: class ForwardModel:
+  55:     def __init__(self) -> None:
+  57:         cases = [load_case(n) for n in CASES]
+  65:     def pitch_weights_1d(self, theta: float) -> np.ndarray:
+  73:     def measured_rate(self, dens2d: np.ndarray, eta_scale: np.ndarray | None = None) -> np.ndarray:
+  75:         photons = np.einsum("eg,gek->k", dens2d, self.kernels)
+  76:         eta = self.transport.constant * (1.0 if eta_scale is None else eta_scale)
+  79:     def rebin_to_rec(self, density_fine: np.ndarray) -> np.ndarray:
+  81:         cum = np.concatenate([[0.0], np.cumsum(density_fine)])
+  82:         edges = np.concatenate([[E_FINE[0] - 0.05], E_FINE + 0.05])
+  91: def redf_bump(rng: np.random.Generator) -> tuple[np.ndarray, dict]:
+  92:     t_bulk = rng.uniform(0.5, 3.0)
+  93:     e_switch = rng.uniform(3.0, 12.0)
+  94:     e_bump = e_switch + rng.uniform(0.5, 8.0)
+  95:     w_bump = rng.uniform(0.5, 3.0)
+  96:     ratio = np.exp(rng.uniform(np.log(0.05), np.log(5.0)))
+  99:     bulk = np.exp(-e / t_bulk)
+ 100:     bump = ratio * np.exp(-((e - e_bump) ** 2) / (2 * w_bump**2))
+ 105: def redf_gaussian(rng: np.random.Generator) -> tuple[np.ndarray, dict]:
+ 107:     sigma = np.exp(rng.uniform(np.log(0.3), np.log(4.0)))
+ 111: def redf_avalanche_2d(e_hat: float, slope: float, e_max: float, s_p: float) -> np.ndarray:
+ 118:     gam = 1 + E_FINE / ME_MEV
+ 119:     p_max = np.sqrt((1 + e_max / ME_MEV) ** 2 - 1)
+ 121:     dth = np.gradient(th)
+ 123:     p_par = pp * np.cos(tt)
+ 124:     p_perp = pp * np.sin(tt)
+ 127:     jac = 2 * np.pi * pp**2 * np.sin(tt) * (gam / p / ME_MEV)[:, None] * 0.1 * dth[None, :]
+ 131: def redf_avalanche(rng: np.random.Generator) -> tuple[np.ndarray, dict]:
+ 132:     params = dict(
+ 133:         e_hat=np.exp(rng.uniform(np.log(1.0), np.log(20.0))),
+ 134:         slope=rng.uniform(10.0, 60.0),
+ 135:         e_max=rng.uniform(5.0, 35.0),
+ 136:         s_p=rng.uniform(0.5, 3.0),
+ 146: def smooth_eta_perturbation(k: np.ndarray, sigma: float, rng: np.random.Generator) -> np.ndarray:
+ 151:     centres = np.linspace(lk.min(), lk.max(), 4)
+ 152:     width = (lk.max() - lk.min()) / 3
+ 153:     amps = rng.normal(0.0, sigma, len(centres))
+ 157: def target_metrics(fm: ForwardModel, density_fine: np.ndarray) -> dict:
+ 163: def sample_one(fm: ForwardModel, cfg: GeneratorConfig, rng: np.random.Generator) -> dict:
+ 164:     family = rng.choice(FAMILIES, p=cfg.family_probs)
+ 167:         pitch = float(np.average(PITCH_GRID, weights=dens2d.sum(0)))
+ 170:         pitch = rng.uniform(*cfg.pitch_range)
+ 173:     density_fine = dens2d.sum(axis=1)
+ 175:     rate = fm.measured_rate(dens2d, smooth_eta_perturbation(fm.k, cfg.eta_jitter, rng))
+ 176:     n_counts = float(np.exp(rng.uniform(*np.log(cfg.counts_range))))
+ 177:     lam = rate * n_counts / rate.sum()
+ 178:     lam = np.where(lam >= 1.0, lam, 0.0)
+ 181:     target = fm.rebin_to_rec(density_fine)
+ 184:         live_time=n_counts / float(rate.sum()),  # converts counts/s per unit n_RE -> counts
+ 185:         x_shape=(target / target.sum()).astype(np.float32),
+ 186:         frac_in_range=float(target.sum()),  # fraction of REs inside 0.5-30 MeV
+ 187:         counts=n_counts,
+ 188:         pitch=pitch,
+ 189:         family=family,
+ 190:         params=params,
+ 191:         metrics=target_metrics(fm, density_fine),
+ 195: def generate(fm: ForwardModel, n: int, seed: int, cfg: GeneratorConfig = GeneratorConfig()) -> dict:
+ 196:     rng = np.random.default_rng(seed)
+ 197:     rows = [sample_one(fm, cfg, rng) for _ in range(n)]
+ 200:         x_shape=np.stack([r["x_shape"] for r in rows]),
+ 201:         frac_in_range=np.array([r["frac_in_range"] for r in rows]),
+ 202:         counts=np.array([r["counts"] for r in rows]),
+ 203:         live_time=np.array([r["live_time"] for r in rows]),
+ 204:         pitch=np.array([r["pitch"] for r in rows]),
+ 205:         family=np.array([r["family"] for r in rows]),
+ 206:         params=np.array([repr(r["params"]) for r in rows]),
+ 208:         t_rec=fm.t_rec,
+ 212: def save_dataset(data: dict, path: Path) -> None:
+=== src/iter_ml_model.py ===
+   7: alpha = sum(y) / sum(H p), exactly as ML-EM conserves counts, times exp(s). The correction
+  13: Loss = KL(x || p)                      shape match
+  21: from __future__ import annotations
+  23: from dataclasses import asdict, dataclass
+  25: import numpy as np
+  26: import torch
+  27: import torch.nn as nn
+  28: import torch.nn.functional as F
+  32: class TrainConfig:
+  46: def _block(c_in: int, c_out: int) -> nn.Sequential:
+  57: class UNet1D(nn.Module):
+  58:     def __init__(self, in_ch: int = 3, base: int = 32, depth: int = 4):
+  60:         chans = [base * 2**i for i in range(depth)]
+  77:     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+  79:         skips = []
+  85:         log_yield = self.scale_head(x.mean(dim=2)).squeeze(1)
+  91: class InputNormalizer:
+  94:     def __init__(self, mu: np.ndarray, sd: np.ndarray):
+  99:     def fit(cls, y: np.ndarray) -> "InputNormalizer":
+ 103:     def __call__(self, y: np.ndarray) -> np.ndarray:
+ 105:         tot = y.sum(1, keepdims=True).clip(1.0, None)
+ 112: def physics_deviance(p: torch.Tensor, y: torch.Tensor, h: torch.Tensor) -> torch.Tensor:
+ 117:     term = torch.where(y > 0, y * torch.log(y.clamp_min(1e-12) / mu), torch.zeros_like(y)) - (y - mu)
+ 121: def loss_fn(out, x, y, h, s_true, cfg: TrainConfig) -> tuple[torch.Tensor, dict]:
+ 124:     logp = F.log_softmax(logits, dim=1)
+ 127:     tail = (torch.log(p + cfg.log_eps) - torch.log(x + cfg.log_eps)).abs().mean()
+ 128:     phys = physics_deviance(p, y, h)
+ 129:     scale = ((log_yield - s_true) ** 2).mean()
+ 130:     total = kl + cfg.w_log * tail + cfg.w_phys * phys + cfg.w_scale * scale
+ 134: def absolute_density(
+ 142:     alpha = y.sum(1) / hp.sum(1).clip(1e-30, None) / np.asarray(live_time, float)
+ 144:         alpha = alpha * np.exp(np.asarray(log_yield, float))
+ 148: def scale_target(x_shape: np.ndarray, y: np.ndarray, h: np.ndarray, live_time: np.ndarray, frac_in_range: np.ndarray) -> np.ndarray:
+ 150:     matched = absolute_density(x_shape, y, h, live_time).sum(1)
+ 154: def save_checkpoint(path, model: UNet1D, norm: InputNormalizer, h: np.ndarray, cfg: TrainConfig, history: dict) -> None:
+ 161: def load_checkpoint(path, device="cpu") -> tuple[UNet1D, InputNormalizer, np.ndarray, TrainConfig]:
+ 163:     cfg = TrainConfig(**ck["cfg"])
+ 164:     model = UNet1D(base=cfg.base_channels, depth=cfg.depth).to(device)
+ 171: def predict(models: list[UNet1D], norm: InputNormalizer, y: np.ndarray, device="cpu", batch: int = 512):
+ 173:     xin = norm(y)
+ 186: def predict_shape(models: list[UNet1D], norm: InputNormalizer, y: np.ndarray, device="cpu", batch: int = 512) -> np.ndarray:
+=== src/iter_ml_uncertainty.py ===
+  19: from __future__ import annotations
+  21: import json
+  22: from dataclasses import dataclass
+  23: from pathlib import Path
+  25: import numpy as np
+  27: from src.iter_hxr import ITERReconConfig, extrapolate_low_energy, redf_metrics
+  28: from src.iter_ml_data import METRIC_KEYS
+  29: from src.iter_ml_model import absolute_density, predict
+  31: LOG_METRICS = ("beam_energy_MeV_m3", "n_RE_m3", "I_RE_A")
+  34: def predictive_samples(models, norm, h, y, live_time, n_resample: int = 8, seed: int = 0) -> np.ndarray:
+  36:     rng = np.random.default_rng(seed)
+  38:     live_time = np.asarray(live_time, float)
+  39:     out = []
+  48: def metric_samples(t: np.ndarray, samples: np.ndarray) -> dict[str, np.ndarray]:
+  50:     e_floor = ITERReconConfig().e_floor_mev
+  52:     out = {k: np.zeros((n, s)) for k in METRIC_KEYS}
+  62: def _center_sigma(key: str, values: np.ndarray, bin_width: float) -> tuple[np.ndarray, np.ndarray]:
+  70: def _truth_value(key: str, truth: np.ndarray) -> np.ndarray:
+  74: COUNT_EDGES = (1e4, 1e5)  # Mondrian strata on total recorded counts (observable)
+  77: def count_stratum(counts) -> np.ndarray:
+  82: class ConformalCalibration:
+  93:     def _q(self, key: str, counts) -> np.ndarray:
+  96:     def interval(self, key: str, values: np.ndarray, counts) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+ 105:     def save(self, path: Path) -> None:
+ 110:     def load(cls, path: Path) -> "ConformalCalibration":
+ 115: def _conformal_quantile(z: np.ndarray, alpha: float) -> float:
+ 117:     level = min(1.0, np.ceil((n + 1) * (1 - alpha)) / n)
+ 121: def fit_conformal(metrics: dict[str, np.ndarray], truth: dict[str, np.ndarray], counts, bin_width: float,
+ 123:     strata = count_stratum(counts)
+ 132: def coverage(cal: ConformalCalibration, metrics: dict[str, np.ndarray], truth: dict[str, np.ndarray], counts,
+ 135:     out = {}
+=== src/mlem.py ===
+  24: from __future__ import annotations
+  26: import warnings
+  27: from dataclasses import dataclass
+  29: import numpy as np
+  33: class MLEMResult:
+  42: def smooth_121(values: np.ndarray) -> np.ndarray:
+  50:     values = np.asarray(values, dtype=float)
+  56:     padded = np.concatenate(([values[0]], values, [values[-1]]))
+  60: def data_region_mask(y_obs: np.ndarray, fit_mask: np.ndarray | None = None) -> np.ndarray:
+  68:     y_obs = np.asarray(y_obs, dtype=float)
+  69:     mask = np.zeros(y_obs.shape, dtype=bool)
+  70:     nonzero = np.flatnonzero(y_obs > 0)
+  78: def chi2_reduced(
+  91:     y_obs = np.asarray(y_obs, dtype=float)
+  92:     y_pred = np.asarray(y_pred, dtype=float)
+  96:         mask = data_region_mask(y_obs)
+  97:     mask = np.asarray(mask, dtype=bool)
+ 102:     residual = (yo - yp) ** 2 / np.clip(yp, 1.0, None)
+ 103:     dof = max(int(mask.sum()) - n_params, 1)
+ 107: def poisson_deviance_reduced(
+ 119:     y_obs = np.asarray(y_obs, dtype=float)
+ 120:     y_pred = np.clip(np.asarray(y_pred, dtype=float), 1e-12, None)
+ 122:         mask = data_region_mask(y_obs)
+ 123:     mask = np.asarray(mask, dtype=bool)
+ 127:     log_term = np.where(yo > 0, yo * np.log(np.where(yo > 0, yo, 1.0) / mu), 0.0)
+ 128:     dev = 2.0 * float(np.sum(log_term - (yo - mu)))
+ 129:     dof = max(int(mask.sum()) - n_params, 1)
+ 133: def forward_project(h: np.ndarray, x: np.ndarray) -> np.ndarray:
+ 137: def narrow_drf(
+ 157:         stacklevel=2,
+ 160:     e_meas = np.asarray(e_meas, dtype=float)
+ 161:     e_true = np.asarray(e_true, dtype=float)
+ 165:     h_narrow = np.zeros_like(h)
+ 167:         col = h[:, j]
+ 168:         col_sum = col.sum()
+ 172:         e_compressed = e_true[j] + scale * (e_meas - e_true[j])
+ 173:         new_col = np.interp(e_meas, e_compressed, col, left=0.0, right=0.0)
+ 174:         new_sum = new_col.sum()
+ 180: def run_mlem(
+ 224:         x_true = np.asarray(x_true, dtype=float)
+ 229:         fit_mask = np.ones(h.shape[0], dtype=bool)
+ 230:     fit_mask = np.asarray(fit_mask, dtype=bool)
+ 236:     y_norm = float(np.linalg.norm(ym)) or 1.0
+ 237:     score_mask = data_region_mask(y, fit_mask)
+ 240:     sensitivity = hm.sum(axis=0)
+ 241:     active = sensitivity > 0
+ 242:     safe_sens = np.where(active, sensitivity, 1.0)
+ 246:         scale = float((hm @ x).sum())
+ 257:     n_iter_used = n_iter
+ 258:     lag = smooth_every if smooth_every and smooth_every > 0 else 1
+ 261:         y_pred = hm @ x
+ 263:         ratio = np.divide(ym, y_pred, out=np.zeros_like(ym), where=y_pred > 0)
+ 273:         y_full = h @ x
+ 285:             n_iter_used = iteration
+ 295:         n_iter_used=n_iter_used,
+ 296:         residual_norm=np.array(res_history, dtype=float),
+ 297:         fit_mask=fit_mask,
+ 301: def normalize_sum(values: np.ndarray) -> np.ndarray:
+ 302:     values = np.asarray(values, dtype=float)
+ 303:     total = float(values.sum())
+ 309: def relative_l2(estimate: np.ndarray, truth: np.ndarray) -> float:
+ 310:     estimate = np.asarray(estimate, dtype=float)
+ 311:     truth = np.asarray(truth, dtype=float)
+ 312:     denom = float(np.linalg.norm(truth))
+=== src/response_matrix.py ===
+   1: from __future__ import annotations
+   3: from dataclasses import dataclass
+   4: from pathlib import Path
+   5: import re
+   7: import numpy as np
+   8: import pandas as pd
+  11: _ETRUE_HEADER_RE = re.compile(r"^Etrue_(?P<value>\d+(?:p\d+)?)_keV$")
+  15: class ResponseMatrix:
+  29:     def n_measured(self) -> int:
+  33:     def n_true(self) -> int:
+  38: class MatrixValidation:
+  57: class OperatorDiagnosticRow:
+  67: def parse_etrue_header(label: str) -> float:
+  70:     match = _ETRUE_HEADER_RE.match(str(label))
+  76: def load_response_matrix(path: str | Path) -> ResponseMatrix:
+  88:     source_path = Path(path)
+  91:     e_meas_keV = df.index.to_numpy(dtype=float)
+  92:     e_true_keV = np.array([parse_etrue_header(col) for col in df.columns], dtype=float)
+ 102:         e_meas_keV=e_meas_keV,
+ 103:         e_true_keV=e_true_keV,
+ 104:         source_path=source_path,
+ 108: def load_validated_response_matrix(repo_root: str | Path = None) -> ResponseMatrix:
+ 130:         repo_root = Path.cwd()
+ 132:         repo_root = Path(repo_root)
+ 134:     repo_root = repo_root.resolve()
+ 137:     narrow_path = repo_root / "data" / "processed" / "detector_response_matrix_narrow.npy"
+ 141:     emeas_grid_path = repo_root / "data" / "processed" / "emeas_grid_keV.npy"
+ 142:     etrue_grid_path = repo_root / "data" / "processed" / "etrue_grid_keV.npy"
+ 149:     e_meas_keV = np.load(emeas_grid_path)
+ 150:     e_true_keV = np.load(etrue_grid_path)
+ 168:         e_meas_keV=e_meas_keV,
+ 169:         e_true_keV=e_true_keV,
+ 170:         source_path=narrow_path,
+ 174: def load_clean_response_matrix(
+ 188:         repo_root = Path.cwd()
+ 190:         repo_root = Path(repo_root)
+ 191:     repo_root = repo_root.resolve()
+ 194:         csv_path = repo_root / "data" / "response_matrix.csv"
+ 196:         csv_path = Path(csv_path)
+ 202:     e_meas_keV = df["Emeas_center_keV"].to_numpy(dtype=float)
+ 203:     true_cols = [c for c in df.columns if c != "Emeas_center_keV"]
+ 204:     e_true_keV = np.array([parse_etrue_header(col) for col in true_cols], dtype=float)
+ 206:     h_raw = df[true_cols].to_numpy(dtype=float)
+ 207:     h_clean = h_raw.copy()
+ 212:     raw_sums = h_raw.sum(axis=0)
+ 213:     interaction_probability = np.divide(
+ 218:     col_sums = h_clean.sum(axis=0)
+ 232:         e_meas_keV=e_meas_keV,
+ 233:         e_true_keV=e_true_keV,
+ 234:         source_path=csv_path,
+ 235:         interaction_probability=interaction_probability,
+ 239: def validate_response_matrix(matrix: ResponseMatrix) -> MatrixValidation:
+ 243:     column_sums = h.sum(axis=0)
+ 244:     row_sums = h.sum(axis=1)
+ 247:         shape=(int(h.shape[0]), int(h.shape[1])),
+ 248:         e_meas_range_keV=(float(matrix.e_meas_keV[0]), float(matrix.e_meas_keV[-1])),
+ 249:         e_true_range_keV=(float(matrix.e_true_keV[0]), float(matrix.e_true_keV[-1])),
+ 250:         e_meas_step_first_keV=_first_step(matrix.e_meas_keV),
+ 251:         e_true_step_first_keV=_first_step(matrix.e_true_keV),
+ 252:         finite=bool(np.isfinite(h).all()),
+ 253:         min_value=float(np.nanmin(h)),
+ 254:         max_value=float(np.nanmax(h)),
+ 255:         negative_count=int((h < 0).sum()),
+ 256:         column_sum_min=float(column_sums.min()),
+ 257:         column_sum_max=float(column_sums.max()),
+ 258:         column_sum_mean=float(column_sums.mean()),
+ 259:         column_sum_std=float(column_sums.std()),
+ 260:         dead_columns=int((column_sums == 0).sum()),
+ 261:         dead_rows=int((row_sums == 0).sum()),
+ 265: def diagnose_operator_type(
+ 277:         candidates = [matrix.e_true_keV[0], 500.0, 1500.0, 3000.0, 6000.0]
+ 278:         test_energies_keV = [e for e in candidates if e <= matrix.e_true_keV[-1]]
+ 283:         col = matrix.h[:, j]
+ 284:         col_sum = float(col.sum())
+ 288:         global_peak = float(matrix.e_meas_keV[int(col.argmax())])
+ 289:         window = max(10.0, 0.05 * float(energy))
+ 292:         photopeak = float(col[lo : hi + 1].max()) if hi >= lo else 0.0
+ 293:         colmax = float(col.max())
+ 294:         photopeak_to_colmax = photopeak / colmax if colmax > 0 else 0.0
+ 298:                 e_true_keV=float(matrix.e_true_keV[j]),
+ 299:                 global_peak_keV=global_peak,
+ 300:                 peak_on_diagonal=bool(photopeak_to_colmax >= 0.5),
+ 301:                 photopeak_to_colmax=float(photopeak_to_colmax),
+ 302:                 fraction_above_true_energy=float(
+ 312: def nearest_index(grid: np.ndarray, value: float) -> int:
+ 316: def _first_step(grid: np.ndarray) -> float | None:
+ 322: def _has_local_bump(grid: np.ndarray, values: np.ndarray, target: float) -> bool:
+ 328:     local_median = float(np.median(values[lo:hi]))
+=== src/synthetic.py ===
+   1: from __future__ import annotations
+   3: import numpy as np
+   6: def make_synthetic_distribution(e_true_keV: np.ndarray, kind: str = "bulk_plus_tail") -> np.ndarray:
+   9:     e_true_keV = np.asarray(e_true_keV, dtype=float)
+  11:         bulk = np.exp(-e_true_keV / 300.0)
+  12:         tail = 0.15 * np.exp(-((e_true_keV - 2000.0) ** 2) / (2 * 250.0**2))
+  27:     total = float(x.sum())
+  33: def simulate_counts(
+  41:     y_clean = np.asarray(h, dtype=float) @ np.asarray(x_true, dtype=float)
+  42:     total = float(y_clean.sum())
+  45:     y_clean = y_clean / total * float(total_counts)
+  47:     rng = np.random.default_rng(seed)
+  48:     y_noisy = rng.poisson(y_clean).astype(float)

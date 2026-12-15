@@ -1,0 +1,191 @@
+﻿scripts/check_alignment.py:4: new_data = np.loadtxt("data/LaBr3 spectrum 1kb/LaBr3_Ba133_5mC.txt", skiprows=1)
+scripts/check_alignment.py:7: drf = pd.read_csv("data/response_matrix.csv", index_col=0)
+scripts/check_all_sources.py:5: drf = pd.read_csv("data/response_matrix.csv", index_col=0)
+scripts/check_all_sources.py:8: folder = Path("data/LaBr3 spectrum 1kb")
+scripts/check_all_sources.py:9: for f in sorted(folder.glob("*.txt")):
+scripts/check_eu152_background.py:4: data = np.loadtxt("data/LaBr3 spectrum 1kb/LaBr3_Eu152_5mC.txt")
+scripts/check_eu152_background.py:12: plt.savefig("results/eu152_raw_check.png")
+scripts/degasum_benchmark.py:10: Writes results/degasum_benchmark.md.
+scripts/degasum_benchmark.py:18: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/degasum_benchmark.py:27: REPO = Path(__file__).resolve().parents[1]
+scripts/degasum_benchmark.py:59: d = np.loadtxt(DATA / f"LaBr3_{iso}_5mC.txt")
+scripts/degasum_benchmark.py:77: with open(out, "w") as f:
+scripts/diagnose_first_bin_artifact.py:1: """Diagnostic Investigation of the E_meas=0.5 keV Artifact in response_matrix.csv
+scripts/diagnose_first_bin_artifact.py:3: This script investigates ONLY the original response_matrix.csv to determine:
+scripts/diagnose_first_bin_artifact.py:19: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/diagnose_first_bin_artifact.py:24: REPO = Path(__file__).resolve().parents[1]
+scripts/diagnose_first_bin_artifact.py:25: CSV_PATH = REPO / "data" / "response_matrix.csv"
+scripts/diagnose_first_bin_artifact.py:32: print("DIAGNOSTIC AUDIT: E_meas = 0.5 keV SPIKE IN response_matrix.csv")
+scripts/diagnose_first_bin_artifact.py:107: report_path = OUT_DIR / "first_bin_artifact_audit.txt"
+scripts/diagnose_first_bin_artifact.py:108: with open(report_path, "w") as f:
+scripts/diagnose_first_bin_artifact.py:109: f.write("DIAGNOSTIC AUDIT REPORT: E_meas=0.5 keV Artifact in response_matrix.csv\n")
+scripts/diagnose_response_matrix.py:3: This script characterizes the response_matrix.csv artifact and compares it with
+scripts/diagnose_response_matrix.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/diagnose_response_matrix.py:24: REPO = Path(__file__).resolve().parents[1]
+scripts/diagnose_response_matrix.py:25: DRF_PATH = REPO / "data" / "response_matrix.csv"
+scripts/diagnose_response_matrix.py:57: with open(DRF_PATH, 'r') as f:
+scripts/diagnose_response_matrix.py:63: alt_matrices = list(PROCESSED_DIR.glob("*response*.npy"))
+scripts/diagnose_response_matrix.py:340: alt_files = list(PROCESSED_DIR.glob("*response*.npy"))
+scripts/diagnose_response_matrix.py:486: report_path = OUT_DIR / "response_matrix_diagnostic_report.txt"
+scripts/diagnose_response_matrix.py:487: with open(report_path, 'w') as f:
+scripts/eu152_mlem_compare_plot.py:4: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/eu152_mlem_compare_plot.py:11: drf = pd.read_csv("data/response_matrix.csv", index_col=0)
+scripts/eu152_mlem_compare_plot.py:15: data = np.loadtxt("data/LaBr3 spectrum 1kb/LaBr3_Eu152_5mC.txt")
+scripts/eu152_mlem_compare_plot.py:35: plt.savefig("results/eu152_mlem_comparison.png")
+scripts/eu152_mlem_compare_plot.py:36: print("saved results/eu152_mlem_comparison.png")
+scripts/eu152_mlem_first_pass.py:9: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root on path, so `src` imports work
+scripts/eu152_mlem_first_pass.py:15: drf = pd.read_csv("data/response_matrix.csv", index_col=0)
+scripts/eu152_mlem_first_pass.py:19: data = np.loadtxt("data/LaBr3 spectrum 1kb/LaBr3_Eu152_5mC.txt")
+scripts/eu152_mlem_smoothed.py:4: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/eu152_mlem_smoothed.py:10: drf = pd.read_csv("data/response_matrix.csv", index_col=0)
+scripts/eu152_mlem_smoothed.py:14: data = np.loadtxt("data/LaBr3 spectrum 1kb/LaBr3_Eu152_5mC.txt")
+scripts/iter_calibrate_uncertainty.py:7: Writes results/iter/ml/uncertainty_calibration.json, results/iter/uncertainty.md and
+scripts/iter_calibrate_uncertainty.py:8: results/iter/uncertainty_calibration.png.
+scripts/iter_calibrate_uncertainty.py:17: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/iter_calibrate_uncertainty.py:30: REPO = Path(__file__).resolve().parents[1]
+scripts/iter_calibrate_uncertainty.py:54: loaded = [load_checkpoint(p) for p in sorted(ML.glob("unet_seed*.pt"))]
+scripts/iter_calibrate_uncertainty.py:60: va, te = np.load(DATA / "val.npz"), np.load(DATA / "test.npz")
+scripts/iter_eval_ml.py:3: 1. Synthetic test set (data/processed/iter_ml/test.npz): per family and count level.
+scripts/iter_eval_ml.py:11: Writes results/iter/ml_vs_mlem.md and results/iter/ml_vs_mlem.png.
+scripts/iter_eval_ml.py:20: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/iter_eval_ml.py:41: REPO = Path(__file__).resolve().parents[1]
+scripts/iter_eval_ml.py:43: MODELS = sorted((REPO / "results" / "iter" / "ml").glob("unet_seed*.pt"))
+scripts/iter_eval_ml.py:74: raise SystemExit("No trained models in results/iter/ml/ - run scripts/iter_train_ml.py first")
+scripts/iter_eval_ml.py:95: te = np.load(DATA / "test.npz")
+scripts/iter_make_dataset.py:3: Writes data/processed/iter_ml/{train,val,test}.npz (git-ignored; regenerate with this script).
+scripts/iter_make_dataset.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/iter_make_dataset.py:17: OUT = Path(__file__).resolve().parents[1] / "data" / "processed" / "iter_ml"
+scripts/iter_make_dataset.py:28: save_dataset(data, OUT / f"{split}.npz")
+scripts/iter_make_dataset.py:30: print(f"{split}: {n} samples {fam} -> {OUT / f'{split}.npz'}")
+scripts/iter_reconstruct.py:9: Writes results/iter/iter_reconstruction.md and results/iter/iter_fig16.png (``_paper_noise`` suffix with the flag).
+scripts/iter_reconstruct.py:20: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/iter_reconstruct.py:42: OUT = Path(__file__).resolve().parents[1] / "results" / "iter"
+scripts/iter_testcases.py:3: Input: a folder with RE_energy.txt (eV), NO_RE.txt and RE_Zeff*_ne*_te*_GmaC*.txt (density, cm^-3 eV^-1).
+scripts/iter_testcases.py:11: Writes results/iter/testcases/. EXPERIMENTAL.
+scripts/iter_testcases.py:21: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/iter_testcases.py:60: e = np.loadtxt(args.folder / "RE_energy.txt") * 1e-6  # MeV
+scripts/iter_testcases.py:77: for path in [args.folder / "NO_RE.txt", *sorted(args.folder.glob("RE_Z*.txt"))]:
+scripts/iter_testcases.py:86: np.savetxt(folder / "thin_target_spectrum.csv", np.c_[k, thin], delimiter=",", header="E_MeV,photons_per_s_per_MeV")
+scripts/iter_testcases.py:87: np.savetxt(folder / "measured_spectrum.csv", np.c_[k, meas / dk, meas], delimiter=",",
+scripts/iter_train_ml.py:1: """Train the ITER REDF U-Net (src/iter_ml_model.py) on data/processed/iter_ml/.
+scripts/iter_train_ml.py:4: Each seed is one ensemble member -> results/iter/ml/unet_seed{N}.pt (git-ignored).
+scripts/iter_train_ml.py:15: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/iter_train_ml.py:23: REPO = Path(__file__).resolve().parents[1]
+scripts/iter_train_ml.py:39: tr, va = np.load(DATA / "train.npz"), np.load(DATA / "val.npz")
+scripts/iter_train_ml.py:91: path = OUT / f"unet_seed{seed}.pt"
+scripts/iter_validate_rb.py:3: Writes results/iter/rb_validation.md and results/iter/rb_validation.png.
+scripts/iter_validate_rb.py:12: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/iter_validate_rb.py:22: OUT = Path(__file__).resolve().parents[1] / "results" / "iter"
+scripts/peek_raw.py:1: with open("data/LaBr3 spectrum 1kb/LaBr3_Ba133_5mC.txt") as f:
+scripts/phase0_baseline_audit.py:14: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase0_baseline_audit.py:26: REPO = Path(__file__).resolve().parents[1]
+scripts/phase0_baseline_audit.py:27: DRF_PATH = REPO / "data" / "response_matrix.csv"
+scripts/phase0_baseline_audit.py:28: EU152_PATH = REPO / "data" / "LaBr3 spectrum 1kb" / "LaBr3_Eu152_5mC.txt"
+scripts/phase0_baseline_audit.py:346: report_path = OUT_DIR / "baseline_report.txt"
+scripts/phase0_baseline_audit.py:347: with open(report_path, 'w') as f:
+scripts/phase1_peak_detection_fix.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase1_peak_detection_fix.py:26: REPO = Path(__file__).resolve().parents[1]
+scripts/phase1_peak_detection_fix.py:27: DRF_PATH = REPO / "data" / "response_matrix.csv"
+scripts/phase1_peak_detection_fix.py:28: EU152_PATH = REPO / "data" / "LaBr3 spectrum 1kb" / "LaBr3_Eu152_5mC.txt"
+scripts/phase1_peak_detection_fix.py:300: report_path = OUT_DIR / "peak_detection_report.txt"
+scripts/phase1_peak_detection_fix.py:301: with open(report_path, 'w') as f:
+scripts/phase2_forward_model_validation.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase2_forward_model_validation.py:26: REPO = Path(__file__).resolve().parents[1]
+scripts/phase2_forward_model_validation.py:27: DRF_PATH = REPO / "data" / "response_matrix.csv"
+scripts/phase2_forward_model_validation.py:285: report_path = OUT_DIR / "forward_model_report.txt"
+scripts/phase2_forward_model_validation.py:286: with open(report_path, 'w') as f:
+scripts/phase2b_mlem_baseline_comparison.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase2b_mlem_baseline_comparison.py:82: REPO = Path(__file__).resolve().parents[1]
+scripts/phase2b_mlem_baseline_comparison.py:83: CSV_PATH = REPO / "data" / "response_matrix.csv"
+scripts/phase2b_mlem_baseline_comparison.py:84: NARROW_PATH = REPO / "data" / "processed" / "detector_response_matrix_narrow.npy"
+scripts/phase2b_mlem_baseline_comparison.py:132: filepath = DATA_DIR / f"LaBr3_{isotope}_5mC.txt"
+scripts/phase2b_mlem_baseline_comparison.py:267: report_path = OUT_DIR / "mlem_comparison_report.txt"
+scripts/phase2b_mlem_baseline_comparison.py:268: with open(report_path, 'w') as f:
+scripts/phase2b_mlem_baseline_comparison.py:276: f.write("1. Invalid CSV response matrix (response_matrix.csv)\n")
+scripts/phase2b_mlem_baseline_comparison.py:277: f.write("2. Physically valid narrow matrix (detector_response_matrix_narrow.npy)\n")
+scripts/phase2b_mlem_baseline_comparison.py:385: emeas_grid = PROCESSED_DIR / "emeas_grid_keV.npy"
+scripts/phase2b_mlem_baseline_comparison.py:386: etrue_grid = PROCESSED_DIR / "etrue_grid_keV.npy"
+scripts/phase2b_validate_narrow_matrix.py:3: This script comprehensively validates detector_response_matrix_narrow.npy as a potential
+scripts/phase2b_validate_narrow_matrix.py:4: replacement for the invalid response_matrix.csv. It does NOT modify any matrices.
+scripts/phase2b_validate_narrow_matrix.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase2b_validate_narrow_matrix.py:26: REPO = Path(__file__).resolve().parents[1]
+scripts/phase2b_validate_narrow_matrix.py:27: CSV_PATH = REPO / "data" / "response_matrix.csv"
+scripts/phase2b_validate_narrow_matrix.py:28: NARROW_PATH = REPO / "data" / "processed" / "detector_response_matrix_narrow.npy"
+scripts/phase2b_validate_narrow_matrix.py:37: """Trace the provenance of detector_response_matrix_narrow.npy."""
+scripts/phase2b_validate_narrow_matrix.py:47: emeas_grid = PROCESSED_DIR / "emeas_grid_keV.npy"
+scripts/phase2b_validate_narrow_matrix.py:48: etrue_grid = PROCESSED_DIR / "etrue_grid_keV.npy"
+scripts/phase2b_validate_narrow_matrix.py:51: print(f"  emeas_grid_keV.npy: {'EXISTS' if emeas_grid.exists() else 'MISSING'}")
+scripts/phase2b_validate_narrow_matrix.py:52: print(f"  etrue_grid_keV.npy: {'EXISTS' if etrue_grid.exists() else 'MISSING'}")
+scripts/phase2b_validate_narrow_matrix.py:90: emeas_grid = PROCESSED_DIR / "emeas_grid_keV.npy"
+scripts/phase2b_validate_narrow_matrix.py:91: etrue_grid = PROCESSED_DIR / "etrue_grid_keV.npy"
+scripts/phase2b_validate_narrow_matrix.py:102: print(f"\nCSV Matrix (response_matrix.csv):")
+scripts/phase2b_validate_narrow_matrix.py:109: print(f"\nNarrow Matrix (detector_response_matrix_narrow.npy):")
+scripts/phase2b_validate_narrow_matrix.py:432: report_path = OUT_DIR / "narrow_matrix_validation_report.txt"
+scripts/phase2b_validate_narrow_matrix.py:433: with open(report_path, 'w') as f:
+scripts/phase2c_production_baseline.py:14: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase2c_production_baseline.py:26: REPO = Path(__file__).resolve().parents[1]
+scripts/phase2c_production_baseline.py:73: filepath = DATA_DIR / f"LaBr3_{isotope}_5mC.txt"
+scripts/phase2c_production_baseline.py:323: report_path = OUT_DIR / "baseline_b_report.txt"
+scripts/phase2c_production_baseline.py:324: with open(report_path, 'w') as f:
+scripts/phase2c_production_baseline.py:331: f.write("Baseline A: INVALID response_matrix.csv + current MLEM\n")
+scripts/phase2c_production_baseline.py:336: f.write("Baseline B: VALIDATED detector_response_matrix_narrow.npy + current MLEM\n")
+scripts/phase2c_production_baseline.py:349: f.write("   - Loads detector_response_matrix_narrow.npy directly\n")
+scripts/phase2c_production_baseline.py:362: f.write("   - data/response_matrix.csv NOT overwritten\n")
+scripts/phase2c_production_baseline.py:407: f.write("  - Original provenance/generation process of .npy matrix\n")
+scripts/phase2c_production_baseline.py:413: f.write("PRODUCTION RESPONSE MATRIX: detector_response_matrix_narrow.npy\n")
+scripts/phase2c_production_baseline.py:445: print("  Production H: detector_response_matrix_narrow.npy")
+scripts/phase3_interpolation.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase3_interpolation.py:26: REPO = Path(__file__).resolve().parents[1]
+scripts/phase3_interpolation.py:258: filepath = DATA_DIR / f"LaBr3_{isotope}_5mC.txt"
+scripts/phase3_report.py:12: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase3_report.py:20: REPO = Path(__file__).resolve().parents[1]
+scripts/phase3_report.py:28: report_path = OUT_DIR / "phase3_interpolation_report.txt"
+scripts/phase3_report.py:29: with open(report_path, 'w') as f:
+scripts/phase4_periodic_smoothing.py:13: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase4_periodic_smoothing.py:24: REPO = Path(__file__).resolve().parents[1]
+scripts/phase4_periodic_smoothing.py:51: filepath = DATA_DIR / f"LaBr3_{isotope}_5mC.txt"
+scripts/phase4_periodic_smoothing.py:256: report_path = OUT_DIR / "phase4_report.txt"
+scripts/phase4_periodic_smoothing.py:257: with open(report_path, 'w') as f:
+scripts/phase5_final_smoothing.py:12: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/phase5_final_smoothing.py:23: REPO = Path(__file__).resolve().parents[1]
+scripts/phase5_final_smoothing.py:50: filepath = DATA_DIR / f"LaBr3_{isotope}_5mC.txt"
+scripts/phase5_final_smoothing.py:282: report_path = OUT_DIR / "phase5_report.txt"
+scripts/phase5_final_smoothing.py:283: with open(report_path, 'w') as f:
+scripts/recreate_fig2_eu152.py:12: Every number written to results/ is computed in this run; nothing is hard-coded.
+scripts/recreate_fig2_eu152.py:26: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/recreate_fig2_eu152.py:38: REPO = Path(__file__).resolve().parents[1]
+scripts/recreate_fig2_eu152.py:39: EU152_PATH = REPO / "data" / "LaBr3 spectrum 1kb" / "LaBr3_Eu152_5mC.txt"
+scripts/recreate_fig2_eu152.py:146: table_path = OUT_DIR / "fig2_eu152_peak_table.txt"
+scripts/recreate_fig2_eu152.py:147: with open(table_path, "w") as f:
+scripts/recreate_fig2_eu152.py:174: summary_path = OUT_DIR / "fig2_eu152_numerical_summary.txt"
+scripts/recreate_fig2_eu152.py:175: with open(summary_path, "w") as f:
+scripts/recreate_other_elements.py:15: sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+scripts/recreate_other_elements.py:27: REPO = Path(__file__).resolve().parents[1]
+scripts/recreate_other_elements.py:87: filepath = DATA_DIR / f"LaBr3_{isotope}_5mC.txt"
+scripts/validate_stage2_real_response.py:15: ROOT = Path(__file__).resolve().parents[1]
+scripts/validate_stage2_real_response.py:30: parser.add_argument("--matrix", default="data/response_matrix.csv", help="Path to response matrix CSV.")
+scripts/validate_stage2_real_response.py:31: parser.add_argument("--out-dir", default="results/stage2_real_response", help="Directory for metrics and figures.")
+src/iter_hxr.py:7: What comes from the supervisor (data/iter_hxr/): D_det (256 x 256, 0.5-30 MeV,
+src/iter_hxr.py:30: REPO = Path(__file__).resolve().parents[1]
+src/iter_hxr.py:68: raw = np.loadtxt(data_dir / "detector_response.csv", delimiter=",")
+src/iter_hxr.py:77: redf = np.loadtxt(folder / "hxr_forward_REDF.csv", delimiter=",")
+src/iter_hxr.py:78: thin = np.loadtxt(folder / "hxr_forward_thin_target_spectrum.csv", delimiter=",")
+src/iter_hxr.py:79: meas = np.loadtxt(folder / "hxr_forward_measured_spectrum.csv", delimiter=",")
+src/iter_hxr.py:80: z = np.load(folder / "hxr_forward_REDF_2D.npz")
+src/iter_ml_uncertainty.py:111: d = json.loads(Path(path).read_text())
+src/response_matrix.py:84: NOTE: The CSV response_matrix.csv has been identified as physically invalid.
+src/response_matrix.py:88: source_path = Path(path)
+src/response_matrix.py:111: This loads the physically validated detector_response_matrix_narrow.npy
+src/response_matrix.py:126: The validated matrix is detector_response_matrix_narrow.npy in data/processed/.
+src/response_matrix.py:127: Energy grids are loaded from emeas_grid_keV.npy and etrue_grid_keV.npy.
+src/response_matrix.py:132: repo_root = Path(repo_root)
+src/response_matrix.py:137: narrow_path = repo_root / "data" / "processed" / "detector_response_matrix_narrow.npy"
+src/response_matrix.py:141: emeas_grid_path = repo_root / "data" / "processed" / "emeas_grid_keV.npy"
+src/response_matrix.py:142: etrue_grid_path = repo_root / "data" / "processed" / "etrue_grid_keV.npy"
+src/response_matrix.py:180: Constructed directly from response_matrix.csv by:
+src/response_matrix.py:190: repo_root = Path(repo_root)
+src/response_matrix.py:194: csv_path = repo_root / "data" / "response_matrix.csv"
+src/response_matrix.py:196: csv_path = Path(csv_path)
+tests/test_core_math.py:104: source_path=Path("synthetic"),
+tests/test_iter_hxr.py:100: @unittest.skipUnless((ih.DATA_DIR / "detector_response.csv").exists(), "supervisor ITER data not present")
+tests/test_iter_ml_uncertainty.py:48: path = Path(d) / "cal.json"

@@ -1,0 +1,27 @@
+﻿=== DATE ===
+2026-12-14T13:40:31.1926241+05:30
+=== OS / SHELL ===
+Microsoft Windows NT 10.0.26300.0
+=== GIT ===
+branch: iter-redf-v2
+head: af6da60b33e7ed816ab6e64938726a93875deff9
+## iter-redf-v2...origin/iter-redf-v2
+ M .gitignore
+?? audit.zip
+?? audit/
+=== PYTHON EXECUTABLE & VENV ===
+D:\projects\DAU_projects\ml-assisted-re-distribution\.venv\Scripts\python.exe
+Python 3.13.6
+sys.prefix: D:\projects\DAU_projects\ml-assisted-re-distribution\.venv
+VIRTUAL_ENV: 
+=== PACKAGE VERSIONS ===
+numpy       : 2.5.1
+scipy       : 1.18.0
+pandas      : 3.0.5
+matplotlib  : 3.11.1
+torch       : 2.13.0+cpu
+sklearn     : 1.9.0
+pytest      : System.Object[]
+nbstripout  : installed (no __version__)
+=== TORCH ACCELERATORS ===
+cuda: False mps: False device_count: 0

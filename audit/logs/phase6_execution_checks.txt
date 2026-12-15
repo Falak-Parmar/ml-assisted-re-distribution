@@ -1,0 +1,79 @@
+﻿=== 1. PY_COMPILE ===
+py_compile_exit=0
+=== 2. IMPORT CHECK ===
+import_exit=0
+ALL_ITER_MODULES_IMPORTED_OK
+=== 3. PYTEST CHECK ===
+pytest_exit=1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import pytest; print(pytest.__version__)
+    ^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'pytest'
+=== 4. UNITTEST ITER SUITE ===
+unittest_exit=0
+test_boosted_dipole_normalised_and_forward_peaked (tests.test_iter_hxr.CrossSectionTests.test_boosted_dipole_normalised_and_forward_peaked) ... ok
+test_gyro_kernel_symmetric_in_pitch (tests.test_iter_hxr.CrossSectionTests.test_gyro_kernel_symmetric_in_pitch) ... ok
+test_per_energy_pitch_weights (tests.test_iter_hxr.CrossSectionTests.test_per_energy_pitch_weights) ... ok
+test_sigma_zero_at_and_above_kinematic_limit (tests.test_iter_hxr.CrossSectionTests.test_sigma_zero_at_and_above_kinematic_limit) ... ok
+test_low_energy_extrapolation_uses_lowest_bin (tests.test_iter_hxr.MetricTests.test_low_energy_extrapolation_uses_lowest_bin) ... ok
+test_redf_metrics_mono_energetic (tests.test_iter_hxr.MetricTests.test_redf_metrics_mono_energetic) ... ok
+test_simulate_counts_default_keeps_sub_count_bins (tests.test_iter_hxr.MetricTests.test_simulate_counts_default_keeps_sub_count_bins) ... ok
+test_simulate_counts_paper_recipe_drops_sub_count_bins (tests.test_iter_hxr.MetricTests.test_simulate_counts_paper_recipe_drops_sub_count_bins) ... ok
+test_blind_low_energy_bins_do_not_drain_neighbours (tests.test_iter_hxr.ReconstructionTests.test_blind_low_energy_bins_do_not_drain_neighbours) ... ok
+test_forward_operator_averages_over_re_bins (tests.test_iter_hxr.ReconstructionTests.test_forward_operator_averages_over_re_bins) ... ok
+test_self_consistent_mono_beam_recovered (tests.test_iter_hxr.ReconstructionTests.test_self_consistent_mono_beam_recovered) ... ok
+test_rebuilt_rb_reproduces_every_case_with_held_out_constant (tests.test_iter_hxr.SupervisorDataTests.test_rebuilt_rb_reproduces_every_case_with_held_out_constant) ... skipped 'supervisor ITER data not present'
+test_truth_metrics_match_paper_table_2 (tests.test_iter_hxr.SupervisorDataTests.test_truth_metrics_match_paper_table_2) ... skipped 'supervisor ITER data not present'
+test_avalanche_cutoff_and_pitch_narrowing (tests.test_iter_ml.FamilyTests.test_avalanche_cutoff_and_pitch_narrowing) ... ok
+test_bump_paper_parameters_reproduce_eq8 (tests.test_iter_ml.FamilyTests.test_bump_paper_parameters_reproduce_eq8) ... ok
+test_eta_perturbation_is_smooth_and_centred (tests.test_iter_ml.FamilyTests.test_eta_perturbation_is_smooth_and_centred) ... ok
+test_families_are_nonnegative_and_finite (tests.test_iter_ml.FamilyTests.test_families_are_nonnegative_and_finite) ... ok
+test_absolute_density_matches_counts (tests.test_iter_ml.ModelTests.test_absolute_density_matches_counts) ... ok
+test_input_normalizer_features (tests.test_iter_ml.ModelTests.test_input_normalizer_features) ... ok
+test_loss_finite_and_differentiable (tests.test_iter_ml.ModelTests.test_loss_finite_and_differentiable) ... ok
+test_physics_deviance_zero_for_consistent_prediction (tests.test_iter_ml.ModelTests.test_physics_deviance_zero_for_consistent_prediction) ... ok
+test_scale_target_recovers_yield_mismatch (tests.test_iter_ml.ModelTests.test_scale_target_recovers_yield_mismatch) ... ok
+test_unet_output_shape (tests.test_iter_ml.ModelTests.test_unet_output_shape) ... ok
+test_calibration_restores_nominal_coverage (tests.test_iter_ml_uncertainty.ConformalTests.test_calibration_restores_nominal_coverage) ... ok
+test_count_strata (tests.test_iter_ml_uncertainty.ConformalTests.test_count_strata) ... ok
+test_interval_contains_point_and_is_multiplicative_for_log_metrics (tests.test_iter_ml_uncertainty.ConformalTests.test_interval_contains_point_and_is_multiplicative_for_log_metrics) ... ok
+test_save_load_roundtrip (tests.test_iter_ml_uncertainty.ConformalTests.test_save_load_roundtrip) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 27 tests in 0.970s
+System.Management.Automation.RemoteException
+OK (skipped=2)
+=== 5. CLI --help CHECKS ===
+--- scripts/iter_reconstruct.py --help ---
+exit=0
+usage: iter_reconstruct.py [-h] [--paper-noise]
+
+Reproduce the REDF reconstruction of Patel et al., Phys. Scr. 98, 085604
+(2023), fig. 16 / tables 2-3.
+
+options:
+  -h, --help     show this help message and exit
+  --paper-noise  zero bins with < 1 expected count first (paper recipe)
+--- scripts/iter_testcases.py --help ---
+exit=0
+usage: iter_testcases.py [-h] [--pitch PITCH] [--ne-ref NE_REF] [folder]
+
+X-ray spectra for the professor's runaway-electron test cases (received
+2026-12-08), and their inversion.
+
+positional arguments:
+  folder
+
+options:
+  -h, --help       show this help message and exit
+  --pitch PITCH    RE pitch angle, rad
+  --ne-ref NE_REF  thermal density behind the R_B constant, m^-3
+--- scripts/iter_train_ml.py --help ---
+exit=0
+usage: iter_train_ml.py [-h] [--seeds SEEDS [SEEDS ...]] [--epochs EPOCHS]
+
+options:
+  -h, --help            show this help message and exit
+  --seeds SEEDS [SEEDS ...]
+  --epochs EPOCHS

@@ -1,0 +1,641 @@
+﻿=== scripts/check_alignment.py ===
+   1: import numpy as np
+   2: import pandas as pd
+=== scripts/check_all_sources.py ===
+   1: import numpy as np
+   2: import pandas as pd
+   3: from pathlib import Path
+=== scripts/check_eu152_background.py ===
+   1: import numpy as np
+   2: import matplotlib.pyplot as plt
+=== scripts/degasum_benchmark.py ===
+  13: from __future__ import annotations
+  15: import sys
+  16: from pathlib import Path
+  20: import numpy as np
+  21: from scipy.signal import find_peaks
+  23: from src.degasum import BASELINE_CONFIG, DeGaSumConfig, align_measurement, reconstruct
+  24: from src.mlem import chi2_reduced, data_region_mask, poisson_deviance_reduced, run_mlem
+  25: from src.response_matrix import load_clean_response_matrix
+  41: def peak_metrics(x: np.ndarray, e: np.ndarray, lines: list[float]) -> tuple[int, float, list[int]]:
+  55: def main() -> None:
+  89: if __name__ == "__main__":
+=== scripts/diagnose_first_bin_artifact.py ===
+  13: from __future__ import annotations
+  15: import sys
+  16: from pathlib import Path
+  21: import numpy as np
+  22: import pandas as pd
+  30: def run_first_bin_diagnostics():
+ 138: if __name__ == "__main__":
+=== scripts/diagnose_response_matrix.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  15: import numpy as np
+  16: import pandas as pd
+  17: import matplotlib
+  19: import matplotlib.pyplot as plt
+  21: from src.response_matrix import load_response_matrix, validate_response_matrix
+  33: def analyze_csv_response_matrix():
+  70: def analyze_column_statistics(h, e_true):
+  95: def analyze_column_maxima(h, e_meas, e_true):
+ 125: def analyze_centroids(h, e_meas, e_true):
+ 155: def analyze_fwhm(h, e_meas, e_true):
+ 161:     def calculate_fwhm(energy_grid, values):
+ 192: def test_matrix_orientation(h, e_meas, e_true):
+ 217: def test_first_bin_artifact(h, e_meas, e_true):
+ 257: def forward_model_tests(h, e_meas, e_true):
+ 308: def check_mlem_interpretation(h, e_meas, e_true):
+ 331: def search_alternative_drfs():
+ 360: def create_diagnostic_plots(h, e_meas, e_true, column_stats, maxima_results, 
+ 479: def create_comprehensive_report(h, e_meas, e_true, column_stats, maxima_results,
+ 586: def main():
+ 639: if __name__ == "__main__":
+=== scripts/eu152_mlem_compare_plot.py ===
+   2: import sys
+   3: from pathlib import Path
+   6: import numpy as np
+   7: import pandas as pd
+   8: import matplotlib.pyplot as plt
+   9: from src.mlem import run_mlem
+=== scripts/eu152_mlem_first_pass.py ===
+   7: import sys
+   8: from pathlib import Path
+  11: import numpy as np
+  12: import pandas as pd
+  13: from src.mlem import run_mlem
+=== scripts/eu152_mlem_smoothed.py ===
+   2: import sys
+   3: from pathlib import Path
+   6: import numpy as np
+   7: import pandas as pd
+   8: from src.mlem import run_mlem
+=== scripts/iter_calibrate_uncertainty.py ===
+  12: from __future__ import annotations
+  14: import sys
+  15: from pathlib import Path
+  19: import matplotlib
+  20: import numpy as np
+  23: import matplotlib.pyplot as plt
+  25: from src.iter_hxr import CASES, extrapolate_low_energy, load_case, load_detector_response, redf_metrics, simulate_counts
+  26: from src.iter_ml_data import METRIC_KEYS
+  27: from src.iter_ml_model import absolute_density, load_checkpoint, predict
+  28: from src.iter_ml_uncertainty import coverage, fit_conformal, metric_samples, predictive_samples
+  39: def truth_of(d, sl) -> dict[str, np.ndarray]:
+  43: def ensemble_only(models, norm, h, t, y, live):
+  49: def fmt(cov: dict) -> str:
+  53: def main() -> None:
+ 119:         from scipy.stats import norm as gauss
+ 178: if __name__ == "__main__":
+=== scripts/iter_eval_ml.py ===
+  15: from __future__ import annotations
+  17: import sys
+  18: from pathlib import Path
+  22: import matplotlib
+  23: import numpy as np
+  26: import matplotlib.pyplot as plt
+  28: from src.iter_hxr import (
+  38: from src.iter_ml_data import METRIC_KEYS
+  39: from src.iter_ml_model import absolute_density, load_checkpoint, predict
+  52: def metrics_of(t: np.ndarray, x: np.ndarray) -> dict:
+  57: def deviations(t, xs, truth_rows) -> np.ndarray:
+  66: def summarize(dev: np.ndarray) -> str:
+  72: def main() -> None:
+ 165: if __name__ == "__main__":
+=== scripts/iter_make_dataset.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: import time
+  11: from pathlib import Path
+  15: from src.iter_ml_data import FAMILIES, ForwardModel, GeneratorConfig, generate, save_dataset
+  21: def main() -> None:
+  34: if __name__ == "__main__":
+=== scripts/iter_reconstruct.py ===
+  13: from __future__ import annotations
+  15: import argparse
+  16: import itertools
+  17: import sys
+  18: from pathlib import Path
+  22: import matplotlib
+  23: import numpy as np
+  26: import matplotlib.pyplot as plt
+  28: from src.iter_hxr import (
+  54: def rebin_truth(case, edges: np.ndarray) -> np.ndarray:
+  61: def main() -> None:
+ 147: if __name__ == "__main__":
+=== scripts/iter_testcases.py ===
+  14: from __future__ import annotations
+  16: import argparse
+  17: import re
+  18: import sys
+  19: from pathlib import Path
+  23: import matplotlib
+  24: import numpy as np
+  27: import matplotlib.pyplot as plt
+  29: from src.iter_hxr import (
+  50: def main() -> None:
+ 127: def plot(k, vis, name, thin, meas, e, u, rec, n_same) -> None:
+ 154: if __name__ == "__main__":
+=== scripts/iter_train_ml.py ===
+   8: from __future__ import annotations
+  10: import argparse
+  11: import sys
+  12: import time
+  13: from pathlib import Path
+  17: import numpy as np
+  18: import torch
+  20: from src.iter_hxr import CASES, calibrate_constant, forward_operator, load_case, load_detector_response
+  21: from src.iter_ml_model import InputNormalizer, TrainConfig, UNet1D, loss_fn, save_checkpoint, scale_target
+  28: def nominal_operator() -> np.ndarray:
+  35: def train_one(seed: int, epochs: int, h: np.ndarray, device: torch.device) -> Path:
+  97: def main() -> None:
+ 109: if __name__ == "__main__":
+=== scripts/iter_validate_rb.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  14: import matplotlib
+  15: import numpy as np
+  18: import matplotlib.pyplot as plt
+  20: from src.iter_hxr import CASES, calibrate_constant, case_kernel, load_case, load_detector_response
+  26: def main() -> None:
+  74: if __name__ == "__main__":
+=== scripts/peek_raw.py ===
+=== scripts/phase0_baseline_audit.py ===
+   8: from __future__ import annotations
+  10: import sys
+  11: from pathlib import Path
+  16: import numpy as np
+  17: import pandas as pd
+  18: import matplotlib
+  20: import matplotlib.pyplot as plt
+  22: from src.mlem import run_mlem, smooth_121, chi2_reduced, forward_project
+  23: from src.response_matrix import load_response_matrix, validate_response_matrix
+  52: def load_data():
+  88: def audit_mlem_equation():
+ 112: def audit_dimensions(h, e_meas, e_true, y):
+ 139: def audit_normalization(h):
+ 168: def audit_numerical_stability(h):
+ 191: def audit_initialization(h, y):
+ 221: def run_baseline_reconstruction(h, y):
+ 237: def audit_peak_detection(x_recon, e_true):
+ 243:     def find_nearest_peak(x, e_true_kev, target_kev, window_kev=25.0):
+ 269: def create_baseline_plots(h, e_meas, e_true, y, x_recon, e_spectrum, counts, result):
+ 340: def create_baseline_report(h, e_meas, e_true, y, x_recon, result):
+ 408: def main():
+ 449: if __name__ == "__main__":
+=== scripts/phase1_peak_detection_fix.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  15: import numpy as np
+  16: import pandas as pd
+  17: import matplotlib
+  19: import matplotlib.pyplot as plt
+  20: from scipy.signal import find_peaks
+  22: from src.mlem import run_mlem
+  23: from src.response_matrix import load_response_matrix
+  52: def load_data():
+  76: def improved_peak_detection(x_recon, e_true_kev, prominence=0.01, 
+ 128: def match_peaks_to_certificates(detected_peaks, cert_lines, max_offset_keV=20.0):
+ 171: def run_reconstruction_with_peak_detection(h, y, e_true):
+ 201: def create_peak_detection_plots(e_true, x_recon, detected_peaks, matches, 
+ 294: def create_peak_detection_report(detected_peaks, matches, unmatched_cert, unmatched_detected):
+ 354: def main():
+ 383: if __name__ == "__main__":
+=== scripts/phase2_forward_model_validation.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  15: import numpy as np
+  16: import pandas as pd
+  17: import matplotlib
+  19: import matplotlib.pyplot as plt
+  21: from src.response_matrix import load_response_matrix, validate_response_matrix
+  22: from src.synthetic import make_synthetic_distribution, simulate_counts
+  23: from src.mlem import run_mlem, forward_project, chi2_reduced
+  31: def load_response_matrix_data():
+  58: def test_delta_response(h, e_meas, e_true):
+ 105: def calculate_fwhm(energy_grid, values):
+ 113: def test_gaussian_response(h, e_meas, e_true):
+ 165: def test_synthetic_reconstruction(h, e_meas, e_true):
+ 218: def test_close_lines_resolution(h, e_meas, e_true):
+ 279: def create_forward_model_report(h, e_meas, e_true, validation):
+ 344: def main():
+ 379: if __name__ == "__main__":
+=== scripts/phase2b_mlem_baseline_comparison.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  15: import numpy as np
+  16: import pandas as pd
+  17: import matplotlib
+  19: import matplotlib.pyplot as plt
+  21: from src.response_matrix import load_response_matrix
+  22: from src.mlem import run_mlem
+  23: from scipy.signal import find_peaks
+  25: def improved_peak_detection(x_recon, e_true_kev, prominence=0.01, min_separation_keV=15.0):
+  52: def match_peaks_to_certificates(detected_peaks, cert_lines, max_offset_keV=20.0):
+ 130: def load_spectrum(isotope, shape):
+ 147: def run_mlem_comparison(h_csv, h_narrow, e_meas, e_true):
+ 200: def create_comparison_plots(results, e_true, e_meas):
+ 261: def create_comparison_report(results):
+ 370: def main():
+ 416: if __name__ == "__main__":
+=== scripts/phase2b_validate_narrow_matrix.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  15: import numpy as np
+  16: import pandas as pd
+  17: import matplotlib
+  19: import matplotlib.pyplot as plt
+  21: from src.response_matrix import load_response_matrix, validate_response_matrix
+  22: from src.mlem import run_mlem, forward_project, chi2_reduced
+  23: from src.synthetic import make_synthetic_distribution, simulate_counts
+  36: def trace_narrow_matrix_provenance():
+  74: def load_and_compare_matrices():
+ 135: def run_comprehensive_diagnostics(h_csv, h_narrow, e_meas, e_true):
+ 141:     def calculate_fwhm(energy_grid, values):
+ 192: def test_forward_projection(h_csv, h_narrow, e_meas, e_true):
+ 259: def test_narrow_claim(diagnostic_results):
+ 293: def validate_narrow_matrix_properties(h_narrow, e_meas, e_true, diagnostic_results):
+ 330: def create_comparison_plots(h_csv, h_narrow, e_meas, e_true, diagnostic_results):
+ 426: def create_validation_report(h_csv, h_narrow, e_meas, e_true, diagnostic_results):
+ 512: def main():
+ 553: if __name__ == "__main__":
+=== scripts/phase2c_production_baseline.py ===
+   8: from __future__ import annotations
+  10: import sys
+  11: from pathlib import Path
+  16: import numpy as np
+  17: import matplotlib
+  19: import matplotlib.pyplot as plt
+  21: from src.response_matrix import load_validated_response_matrix, validate_response_matrix
+  22: from src.mlem import run_mlem, forward_project, chi2_reduced
+  23: from src.synthetic import make_synthetic_distribution, simulate_counts
+  71: def load_spectrum(isotope, h_shape):
+  88: def improved_peak_detection(x_recon, e_true_kev, prominence=0.01, min_separation_keV=15.0):
+  90:     from scipy.signal import find_peaks
+ 117: def match_peaks_to_certificates(detected_peaks, cert_lines, max_offset_keV=20.0):
+ 146: def run_production_baseline():
+ 204: def verify_forward_model(h, e_meas, e_true):
+ 259: def investigate_chi2_mismatch(results, h, e_meas, e_true):
+ 285: def create_baseline_plots(results, e_true, e_meas):
+ 317: def create_baseline_report(results, h, e_meas, e_true):
+ 420: def main():
+ 451: if __name__ == "__main__":
+=== scripts/phase3_interpolation.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  15: import numpy as np
+  16: import matplotlib
+  18: import matplotlib.pyplot as plt
+  19: from scipy.interpolate import interp1d
+  21: from src.response_matrix import load_validated_response_matrix, validate_response_matrix
+  22: from src.mlem import run_mlem, forward_project, chi2_reduced
+  23: from src.synthetic import make_synthetic_distribution, simulate_counts
+  71: def phase3a_establish_current_sampling(h, e_meas, e_true):
+  99: def interpolate_response_matrix(h, e_meas, e_true, factor):
+ 143: def phase3b_implementation_test(h, e_meas, e_true, sampling_info):
+ 176: def phase3c_forward_model_test(h, e_meas, e_true, h_2x, e_true_2x, h_4x, e_true_4x):
+ 256: def load_spectrum(isotope, shape):
+ 273: def improved_peak_detection(x_recon, e_true_kev, prominence=0.01, min_separation_keV=15.0):
+ 275:     from scipy.signal import find_peaks
+ 302: def match_peaks_to_certificates(detected_peaks, cert_lines, max_offset_keV=20.0):
+ 331: def analyze_close_line_resolution(x, e_true, pair_energies):
+ 358: def phase3d_run_mlem(h, e_meas, e_true, interp_data):
+ 419: def phase3e_measure_effect(results, e_true_original):
+ 452: def phase3f_avoid_artificial_resolution(h, e_meas, e_true, interp_data):
+ 503: def main():
+ 541: if __name__ == "__main__":
+=== scripts/phase3_report.py ===
+   6: from __future__ import annotations
+   8: import sys
+   9: from pathlib import Path
+  14: import numpy as np
+  15: import matplotlib
+  17: import matplotlib.pyplot as plt
+  24: def create_interpolation_report():
+ 146: def main():
+ 151: if __name__ == "__main__":
+=== scripts/phase4_periodic_smoothing.py ===
+   7: from __future__ import annotations
+   9: import sys
+  10: from pathlib import Path
+  15: import numpy as np
+  16: import matplotlib
+  18: import matplotlib.pyplot as plt
+  20: from src.response_matrix import load_validated_response_matrix
+  21: from src.mlem import run_mlem
+  49: def load_spectrum(isotope, h_shape):
+  66: def improved_peak_detection(x_recon, e_true_kev, prominence=0.01, min_separation_keV=15.0):
+  68:     from scipy.signal import find_peaks
+  95: def match_peaks_to_certificates(detected_peaks, cert_lines, max_offset_keV=20.0):
+ 124: def main():
+ 336: if __name__ == "__main__":
+=== scripts/phase5_final_smoothing.py ===
+   6: from __future__ import annotations
+   8: import sys
+   9: from pathlib import Path
+  14: import numpy as np
+  15: import matplotlib
+  17: import matplotlib.pyplot as plt
+  19: from src.response_matrix import load_validated_response_matrix
+  20: from src.mlem import run_mlem, smooth_121
+  48: def load_spectrum(isotope, h_shape):
+  65: def improved_peak_detection(x_recon, e_true_kev, prominence=0.01, min_separation_keV=15.0):
+  67:     from scipy.signal import find_peaks
+  94: def match_peaks_to_certificates(detected_peaks, cert_lines, max_offset_keV=20.0):
+ 123: def measure_oscillation_level(x):
+ 130: def analyze_close_line_resolution(x, e_true, pair_energies):
+ 157: def main():
+ 351: if __name__ == "__main__":
+=== scripts/recreate_fig2_eu152.py ===
+  21: from __future__ import annotations
+  23: import sys
+  24: from pathlib import Path
+  28: import matplotlib
+  29: import numpy as np
+  32: import matplotlib.pyplot as plt
+  33: from scipy.signal import find_peaks
+  35: from src.degasum import BASELINE_CONFIG, DeGaSumConfig, integrate_lines, mc_uncertainty, reconstruct
+  36: from src.response_matrix import load_clean_response_matrix
+  73: def detect_peaks(x: np.ndarray, e: np.ndarray, rel_prominence: float = 0.01) -> np.ndarray:
+  78: def match_lines(peaks_keV: np.ndarray, lines_keV: list[float], tol: float) -> list[float | None]:
+  93: def doublet_status(x: np.ndarray, e: np.ndarray, lo: float, hi: float) -> tuple[bool, str]:
+ 112: def main() -> None:
+ 247: if __name__ == "__main__":
+=== scripts/recreate_other_elements.py ===
+   9: from __future__ import annotations
+  11: import sys
+  12: from pathlib import Path
+  17: import numpy as np
+  18: import matplotlib
+  21: import matplotlib.pyplot as plt
+  23: from src.mlem import run_mlem
+  24: from src.response_matrix import load_validated_response_matrix
+  54: def load_drf():
+  65: def load_spectrum(filepath: Path, n_rows_drf: int):
+  77: def find_nearest_peak(x_recon, e_true_kev, target_kev, window_kev=25.0):
+  86: def process_isotope(isotope: str, h, e_meas, e_true):
+ 168: def main():
+ 175: if __name__ == "__main__":
+=== scripts/validate_stage2_real_response.py ===
+   1: from __future__ import annotations
+   3: from dataclasses import asdict
+   4: import argparse
+   5: import json
+   6: from pathlib import Path
+   7: import sys
+   9: import matplotlib
+  12: import matplotlib.pyplot as plt
+  13: import numpy as np
+  19: from src.mlem import forward_project, normalize_sum, relative_l2, run_mlem
+  20: from src.response_matrix import (
+  25: from src.synthetic import make_synthetic_distribution, simulate_counts
+  28: def main() -> None:
+ 167: def _validate_case(
+ 202: def _plot_forward(e_meas: np.ndarray, y_clean: np.ndarray, y_noisy: np.ndarray, out_path: Path) -> None:
+ 214: def _plot_ucurve(l2: np.ndarray, chi2: np.ndarray, it_l2_min: int, it_chi2_near_1: int, out_path: Path) -> None:
+ 232: def _plot_reconstruction(
+ 251: def _plot_operator_columns(matrix, out_path: Path) -> None:
+ 266: if __name__ == "__main__":
+=== src/__init__.py ===
+=== src/degasum.py ===
+  16: from __future__ import annotations
+  18: from dataclasses import dataclass, replace
+  20: import numpy as np
+  22: from src.mlem import chi2_reduced, data_region_mask, poisson_deviance_reduced, run_mlem
+  23: from src.response_matrix import ResponseMatrix
+  27: class DeGaSumConfig:
+  55: class DeGaSumResult:
+  69: def _shift_column(col: np.ndarray, e_meas: np.ndarray, delta_keV: float) -> np.ndarray:
+  76: def refine_true_grid(
+ 138: def align_measurement(
+ 170: def build_operator(matrix: ResponseMatrix, config: DeGaSumConfig, n_measured: int) -> ResponseMatrix:
+ 178: def reconstruct(
+ 222: def integrate_lines(
+ 243: def mc_uncertainty(
+=== src/iter_hxr.py ===
+  22: from __future__ import annotations
+  24: from collections.abc import Callable
+  25: from dataclasses import dataclass
+  26: from pathlib import Path
+  28: import numpy as np
+  53: class ITERCase:
+  66: def load_detector_response(data_dir: Path = DATA_DIR) -> tuple[np.ndarray, np.ndarray]:
+  75: def load_case(name: str, data_dir: Path = DATA_DIR) -> ITERCase:
+ 102: def sigma_3bna(t_mev, k_mev) -> np.ndarray:
+ 117: def boosted_dipole(beta, cos_psi) -> np.ndarray:
+ 125: def beta_of(t_mev: np.ndarray) -> np.ndarray:
+ 129: def angular_factor(t: np.ndarray, pitches: np.ndarray, n_phi: int = 96) -> np.ndarray:
+ 143: def gyro_kernel(
+ 163: def case_kernel(case: ITERCase, t: np.ndarray | None = None) -> np.ndarray:
+ 185: class TransportModel:
+ 190: def calibrate_constant(cases: list[ITERCase], significance: float = 1e-8) -> TransportModel:
+ 204: def forward_operator(
+ 235: def extrapolate_low_energy(e: np.ndarray, density_per_bin: np.ndarray, e_floor: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+ 245: def redf_metrics(e: np.ndarray, density_per_bin: np.ndarray, tail_fraction: float = 1e-3) -> dict:
+ 273: class ITERReconConfig:
+ 291: def simulate_counts(
+ 307: def reconstruct_redf(
+ 324:     from src.mlem import run_mlem
+=== src/iter_ml_data.py ===
+  19: from __future__ import annotations
+  21: from dataclasses import dataclass
+  22: from pathlib import Path
+  24: import numpy as np
+  26: from src.iter_hxr import (
+  45: class GeneratorConfig:
+  52: class ForwardModel:
+  55:     def __init__(self) -> None:
+  65:     def pitch_weights_1d(self, theta: float) -> np.ndarray:
+  73:     def measured_rate(self, dens2d: np.ndarray, eta_scale: np.ndarray | None = None) -> np.ndarray:
+  79:     def rebin_to_rec(self, density_fine: np.ndarray) -> np.ndarray:
+  91: def redf_bump(rng: np.random.Generator) -> tuple[np.ndarray, dict]:
+ 105: def redf_gaussian(rng: np.random.Generator) -> tuple[np.ndarray, dict]:
+ 111: def redf_avalanche_2d(e_hat: float, slope: float, e_max: float, s_p: float) -> np.ndarray:
+ 131: def redf_avalanche(rng: np.random.Generator) -> tuple[np.ndarray, dict]:
+ 146: def smooth_eta_perturbation(k: np.ndarray, sigma: float, rng: np.random.Generator) -> np.ndarray:
+ 157: def target_metrics(fm: ForwardModel, density_fine: np.ndarray) -> dict:
+ 163: def sample_one(fm: ForwardModel, cfg: GeneratorConfig, rng: np.random.Generator) -> dict:
+ 195: def generate(fm: ForwardModel, n: int, seed: int, cfg: GeneratorConfig = GeneratorConfig()) -> dict:
+ 212: def save_dataset(data: dict, path: Path) -> None:
+=== src/iter_ml_model.py ===
+  21: from __future__ import annotations
+  23: from dataclasses import asdict, dataclass
+  25: import numpy as np
+  26: import torch
+  27: import torch.nn as nn
+  28: import torch.nn.functional as F
+  32: class TrainConfig:
+  46: def _block(c_in: int, c_out: int) -> nn.Sequential:
+  57: class UNet1D(nn.Module):
+  58:     def __init__(self, in_ch: int = 3, base: int = 32, depth: int = 4):
+  77:     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+  91: class InputNormalizer:
+  94:     def __init__(self, mu: np.ndarray, sd: np.ndarray):
+  99:     def fit(cls, y: np.ndarray) -> "InputNormalizer":
+ 103:     def __call__(self, y: np.ndarray) -> np.ndarray:
+ 112: def physics_deviance(p: torch.Tensor, y: torch.Tensor, h: torch.Tensor) -> torch.Tensor:
+ 121: def loss_fn(out, x, y, h, s_true, cfg: TrainConfig) -> tuple[torch.Tensor, dict]:
+ 134: def absolute_density(
+ 148: def scale_target(x_shape: np.ndarray, y: np.ndarray, h: np.ndarray, live_time: np.ndarray, frac_in_range: np.ndarray) -> np.ndarray:
+ 154: def save_checkpoint(path, model: UNet1D, norm: InputNormalizer, h: np.ndarray, cfg: TrainConfig, history: dict) -> None:
+ 161: def load_checkpoint(path, device="cpu") -> tuple[UNet1D, InputNormalizer, np.ndarray, TrainConfig]:
+ 171: def predict(models: list[UNet1D], norm: InputNormalizer, y: np.ndarray, device="cpu", batch: int = 512):
+ 186: def predict_shape(models: list[UNet1D], norm: InputNormalizer, y: np.ndarray, device="cpu", batch: int = 512) -> np.ndarray:
+=== src/iter_ml_uncertainty.py ===
+  19: from __future__ import annotations
+  21: import json
+  22: from dataclasses import dataclass
+  23: from pathlib import Path
+  25: import numpy as np
+  27: from src.iter_hxr import ITERReconConfig, extrapolate_low_energy, redf_metrics
+  28: from src.iter_ml_data import METRIC_KEYS
+  29: from src.iter_ml_model import absolute_density, predict
+  34: def predictive_samples(models, norm, h, y, live_time, n_resample: int = 8, seed: int = 0) -> np.ndarray:
+  48: def metric_samples(t: np.ndarray, samples: np.ndarray) -> dict[str, np.ndarray]:
+  62: def _center_sigma(key: str, values: np.ndarray, bin_width: float) -> tuple[np.ndarray, np.ndarray]:
+  70: def _truth_value(key: str, truth: np.ndarray) -> np.ndarray:
+  77: def count_stratum(counts) -> np.ndarray:
+  82: class ConformalCalibration:
+  93:     def _q(self, key: str, counts) -> np.ndarray:
+  96:     def interval(self, key: str, values: np.ndarray, counts) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+ 105:     def save(self, path: Path) -> None:
+ 110:     def load(cls, path: Path) -> "ConformalCalibration":
+ 115: def _conformal_quantile(z: np.ndarray, alpha: float) -> float:
+ 121: def fit_conformal(metrics: dict[str, np.ndarray], truth: dict[str, np.ndarray], counts, bin_width: float,
+ 132: def coverage(cal: ConformalCalibration, metrics: dict[str, np.ndarray], truth: dict[str, np.ndarray], counts,
+=== src/mlem.py ===
+  24: from __future__ import annotations
+  26: import warnings
+  27: from dataclasses import dataclass
+  29: import numpy as np
+  33: class MLEMResult:
+  42: def smooth_121(values: np.ndarray) -> np.ndarray:
+  60: def data_region_mask(y_obs: np.ndarray, fit_mask: np.ndarray | None = None) -> np.ndarray:
+  78: def chi2_reduced(
+ 107: def poisson_deviance_reduced(
+ 133: def forward_project(h: np.ndarray, x: np.ndarray) -> np.ndarray:
+ 137: def narrow_drf(
+ 180: def run_mlem(
+ 301: def normalize_sum(values: np.ndarray) -> np.ndarray:
+ 309: def relative_l2(estimate: np.ndarray, truth: np.ndarray) -> float:
+=== src/response_matrix.py ===
+   1: from __future__ import annotations
+   3: from dataclasses import dataclass
+   4: from pathlib import Path
+   5: import re
+   7: import numpy as np
+   8: import pandas as pd
+  15: class ResponseMatrix:
+  29:     def n_measured(self) -> int:
+  33:     def n_true(self) -> int:
+  38: class MatrixValidation:
+  57: class OperatorDiagnosticRow:
+  67: def parse_etrue_header(label: str) -> float:
+  76: def load_response_matrix(path: str | Path) -> ResponseMatrix:
+ 108: def load_validated_response_matrix(repo_root: str | Path = None) -> ResponseMatrix:
+ 174: def load_clean_response_matrix(
+ 239: def validate_response_matrix(matrix: ResponseMatrix) -> MatrixValidation:
+ 265: def diagnose_operator_type(
+ 312: def nearest_index(grid: np.ndarray, value: float) -> int:
+ 316: def _first_step(grid: np.ndarray) -> float | None:
+ 322: def _has_local_bump(grid: np.ndarray, values: np.ndarray, target: float) -> bool:
+=== src/synthetic.py ===
+   1: from __future__ import annotations
+   3: import numpy as np
+   6: def make_synthetic_distribution(e_true_keV: np.ndarray, kind: str = "bulk_plus_tail") -> np.ndarray:
+  33: def simulate_counts(
+=== tests/test_core_math.py ===
+   1: import unittest
+   2: import warnings
+   3: from pathlib import Path
+   5: import numpy as np
+   7: from src.degasum import DeGaSumConfig, align_measurement, integrate_lines, reconstruct, refine_true_grid
+   8: from src.mlem import (
+  17: from src.response_matrix import ResponseMatrix, parse_etrue_header
+  20: def gaussian_matrix(e_meas, e_true, fwhm=20.0):
+  26: class CoreMathTests(unittest.TestCase):
+  27:     def test_parse_etrue_header(self):
+  31:     def test_smooth_121_preserves_constant_vector(self):
+  35:     def test_smooth_121_conserves_counts_including_edges(self):
+  40:     def test_chi2_reduced_zero_for_perfect_prediction(self):
+  44:     def test_chi2_ignores_empty_tail(self):
+  51:     def test_poisson_deviance_zero_for_perfect_prediction(self):
+  55:     def test_mlem_identity_recovers_measurement(self):
+  61:     def test_mlem_conserves_counts_on_fitted_channels(self):
+  71:     def test_unmeasured_channels_do_not_constrain_fit(self):
+  83:     def test_stop_tol_stops_before_max_iter(self):
+  92:     def test_normalize_sum(self):
+  96: class GridAndNarrowingTests(unittest.TestCase):
+  97:     def setUp(self):
+ 108:     def test_shifted_refinement_moves_photopeak(self):
+ 115:     def test_linear_blend_cannot_enlarge_model_range(self):
+ 122:     def test_close_doublet_recovered_on_refined_grid(self):
+ 130:     def test_narrow_drf_narrows_about_true_energy(self):
+ 136:         def fwhm(c):
+ 142:     def test_align_measurement_rejects_misaligned_grid(self):
+ 146:     def test_align_measurement_masks_unrecorded_channels(self):
+ 156: if __name__ == "__main__":
+=== tests/test_iter_hxr.py ===
+   1: import unittest
+   3: import numpy as np
+   5: from src import iter_hxr as ih
+   8: class CrossSectionTests(unittest.TestCase):
+   9:     def test_sigma_zero_at_and_above_kinematic_limit(self):
+  14:     def test_boosted_dipole_normalised_and_forward_peaked(self):
+  20:     def test_per_energy_pitch_weights(self):
+  26:     def test_gyro_kernel_symmetric_in_pitch(self):
+  34: class MetricTests(unittest.TestCase):
+  35:     def test_redf_metrics_mono_energetic(self):
+  45:     def test_low_energy_extrapolation_uses_lowest_bin(self):
+  51:     def test_simulate_counts_paper_recipe_drops_sub_count_bins(self):
+  56:     def test_simulate_counts_default_keeps_sub_count_bins(self):
+  63: class ReconstructionTests(unittest.TestCase):
+  64:     def test_self_consistent_mono_beam_recovered(self):
+  77:     def test_blind_low_energy_bins_do_not_drain_neighbours(self):
+  90:     def test_forward_operator_averages_over_re_bins(self):
+ 101: class SupervisorDataTests(unittest.TestCase):
+ 102:     def test_truth_metrics_match_paper_table_2(self):
+ 110:     def test_rebuilt_rb_reproduces_every_case_with_held_out_constant(self):
+ 121: if __name__ == "__main__":
+=== tests/test_iter_ml.py ===
+   1: import unittest
+   3: import numpy as np
+   4: import torch
+   6: from src import iter_ml_data as gen
+   7: from src.iter_ml_model import (
+  18: class FamilyTests(unittest.TestCase):
+  19:     def test_families_are_nonnegative_and_finite(self):
+  28:     def test_bump_paper_parameters_reproduce_eq8(self):
+  29:         class Fixed:
+  32:             def uniform(self, a=None, b=None):
+  41:     def test_avalanche_cutoff_and_pitch_narrowing(self):
+  52:     def test_eta_perturbation_is_smooth_and_centred(self):
+  60: class ModelTests(unittest.TestCase):
+  61:     def test_unet_output_shape(self):
+  67:     def test_physics_deviance_zero_for_consistent_prediction(self):
+  73:     def test_loss_finite_and_differentiable(self):
+  83:     def test_absolute_density_matches_counts(self):
+  92:     def test_scale_target_recovers_yield_mismatch(self):
+ 100:     def test_input_normalizer_features(self):
+ 107: if __name__ == "__main__":
+=== tests/test_iter_ml_uncertainty.py ===
+   1: import unittest
+   3: import numpy as np
+   5: from src.iter_ml_data import METRIC_KEYS
+   6: from src.iter_ml_uncertainty import ConformalCalibration, count_stratum, coverage, fit_conformal
+   9: def synthetic(n, rng, error_scale):
+  20: class ConformalTests(unittest.TestCase):
+  21:     def test_count_strata(self):
+  24:     def test_calibration_restores_nominal_coverage(self):
+  35:     def test_interval_contains_point_and_is_multiplicative_for_log_metrics(self):
+  42:     def test_save_load_roundtrip(self):
+  43:         import tempfile
+  44:         from pathlib import Path
+  55: if __name__ == "__main__":

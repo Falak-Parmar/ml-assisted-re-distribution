@@ -1,0 +1,64 @@
+﻿=== DATE ===
+2026-12-12T20:26:25.5790346+05:30
+=== PWD ===
+D:\projects\DAU_projects\sem3\ml-assisted-re-distribution(Falak)
+=== GIT BRANCH -A -VV ===
+* master                             a335d14 [origin/master] Update README with changes to documentation and execution steps
+  remotes/origin/HEAD                -> origin/master
+  remotes/origin/aditya              97a5e97 docs: add agent project context
+  remotes/origin/fig2-reconstruction 0d6a150 docs: finalize fig2 reconstruction baseline
+  remotes/origin/iter-redf           61508fc feat: calibrated uncertainty intervals for ML REDF metrics
+  remotes/origin/iter-redf-v2        1939334 fix: E_max bias in ITER ML-EM; plain Poisson noise; professor's reference plasma
+  remotes/origin/master              a335d14 Update README with changes to documentation and execution steps
+=== GIT SHOW-REF ===
+a335d14378cda2c0aa5e7191bb52363f6f6d1aea refs/heads/master
+a335d14378cda2c0aa5e7191bb52363f6f6d1aea refs/remotes/origin/HEAD
+97a5e974c2b9b3a5577b2cbd19169952f4449ad2 refs/remotes/origin/aditya
+0d6a1502ccb226dac6eb73bcb1f54da759982d61 refs/remotes/origin/fig2-reconstruction
+61508fc671e1990ab9626a0cabbfb9735abbda13 refs/remotes/origin/iter-redf
+1939334302be87a308380e831695c0df84c6178d refs/remotes/origin/iter-redf-v2
+a335d14378cda2c0aa5e7191bb52363f6f6d1aea refs/remotes/origin/master
+=== GIT REV-PARSE HEAD ===
+a335d14378cda2c0aa5e7191bb52363f6f6d1aea
+=== GIT STATUS ===
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+=== GIT STATUS --IGNORED -S ===
+=== GIT DIFF ===
+=== GIT DIFF --CACHED ===
+=== GIT REMOTE -V ===
+origin	https://github.com/Falak-Parmar/ml-assisted-re-distribution.git (fetch)
+origin	https://github.com/Falak-Parmar/ml-assisted-re-distribution.git (push)
+=== GIT LOG --ALL --GRAPH --ONELINE --DECORATE -N 30 ===
+* 1939334 (origin/iter-redf-v2) fix: E_max bias in ITER ML-EM; plain Poisson noise; professor's reference plasma
+* 83941f3 feat: X-ray spectra for the new RE test cases, average R_B over RE energy bins
+* 1b4ca8b feat: new ITER R_B (3BN(a) x boosted dipole), fix avalanche pitch and low-energy bins
+* 61508fc (origin/iter-redf) feat: calibrated uncertainty intervals for ML REDF metrics
+* f9e887d fix: learned pitch-yield correction removes ML avalanche bias
+* 1594c99 feat: benchmark ML ensemble against ML-EM for ITER REDF reconstruction
+* 4d8184e feat: synthetic training data and U-Net model for ITER REDF reconstruction
+* 531f977 feat: ITER HXR monitor REDF reconstruction (Patel et al. 2023)
+* 1846d8d fix: correct DeGaSum/MLEM math and add full DeGaSum pipeline
+* 0d6a150 (origin/fig2-reconstruction) docs: finalize fig2 reconstruction baseline
+* 7f1caad docs: finalize FIG2 reconstruction audit with experimental summary
+* c458f4e docs: add Phase 5 final smoothing results to audit report
+* 6dc2c33 phase5: test final 3-point smoothing applied once after MLEM
+* 4267d27 docs: add Phase 4 periodic smoothing results to audit report
+* 82e84fa phase4: test periodic smoothing to suppress oscillations
+* 3df8b37 docs: add Phase 3 interpolation results to audit report
+* e37794f phase3: test interpolation for improved resolution
+* f50aec2 docs: add Phase 2C production replacement results to audit report
+* 43f7523 phase2c: replace production response matrix with validated narrow matrix
+* aabe494 docs: add Phase 2B alternative response matrix validation results
+* 09bebc2 phase2b: validate alternative response matrix and compare MLEM baselines
+* 3b3ce0d docs: add comprehensive FIG2 reconstruction audit report
+* 33057e0 response matrix investigation: discover CSV artifact and find physically correct alternative
+* 567307b phase2: validate forward model physics and discover response matrix artifact
+* 26c2e3a phase1: implement improved peak detection to distinguish reconstruction quality from evaluation artifacts
+* 9901867 phase0: add baseline audit script for FIG2 reconstruction validation
+* 97a5e97 (origin/aditya) docs: add agent project context
+* d536136 Update MLEM scripts and add benchmark notebooks
+* e46926b WIP: update LaBr3 benchmark notebook state
+* 5af5746 WIP: LaBr3 calibration EDA, response matrix baseline validation; rebinning pending

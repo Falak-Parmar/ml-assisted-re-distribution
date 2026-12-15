@@ -9,7 +9,10 @@ data/*
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-results/
+results/*
+!results/iter/
 notes/
+paper/
+local_data/
 # generated ITER ML datasets (regenerate with scripts/iter_make_dataset.py)
 data/processed/iter_ml/

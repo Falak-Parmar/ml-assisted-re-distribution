@@ -1,0 +1,36 @@
+# Open Questions for Falak / Professor
+
+Questions surfaced during Phase 0 and Phase 1 read-only reconnaissance of `origin/iter-redf-v2` (`1939334`), plus updates from the `af6da60` documentation review (`ITER_UPDATE.md`).
+
+## 1. Branch & Baseline Alignment
+1. **Checkout target:** The local workspace is on `master` (`a335d14`), while the audit target is `iter-redf-v2` (`origin/iter-redf-v2` at `1939334`). Should the next audit phase check out `iter-redf-v2` locally (creating a tracking branch) before running read-only tests? *(Resolved in branch-management step: local branch `iter-redf-v2` is now checked out and fast-forwarded to `af6da60`.)*
+2. **Scope of the audit:** `origin/iter-redf-v2` carries both the **ITER HXR REDF pipeline** (`src/iter_*.py`, `scripts/iter_*.py`) and the earlier **ADITYA-U `6100×599` / Fig. 2** codebase (`src/response_matrix.py`, `src/mlem.py`, `src/degasum.py`). Which lineage(s) are in scope for the next phases?
+
+## 2. Missing External Inputs (Professor / Supervisor Files)
+3. **ITER HXR data package (`data/iter_hxr/`):** When will `detector_response.csv` and the four case folders (`bump`, `Mono`, `Gauss`, `ava`) be placed locally so that `tests/test_iter_hxr.py`, `scripts/iter_validate_rb.py`, and `scripts/iter_reconstruct.py` can be verified?
+4. **2026-12-08 RE test cases (`../testcases/`):** Where should `RE_energy.txt`, `NO_RE.txt`, and `RE_Zeff*_ne*_te*_GmaC*.txt` be placed (default is sibling directory `../testcases/`), and what are their exact provenance and units?
+5. **Original `R_B` transport matrix:** `docs/ITER_REDF_RECONSTRUCTION.md` states the supervisor did **not** supply `R_B`, so `src/iter_hxr.py` reverse-engineered `R_B = C · β · 3BN(a) · boosted_dipole` from the four supervisor cases. Can the professor provide the actual `R_B` matrix or confirm the exact cross-section, angular factor, geometry, and reference plasma parameters (`Zeff = 2.5, ne = 1e20 m^-3`)?
+6. **ADITYA-U files (if still in scope):** Should `data/response_matrix.csv` (note path mismatch vs `AGENTS.md`'s `data/raw/response_matrix.csv`), `data/LaBr3 spectrum 1kb/`, and the missing `data/processed/detector_response_matrix_narrow.npy` + grid `.npy` files be supplied, or are they superseded by the ITER track?
+
+## 3. Code & Documentation Consistency
+7. **Stale ML artefacts on `iter-redf-v2`:** Commit `1b4ca8b` states that trained ML models and uncertainty calibration still belong to the **old** `R_B` model (`2BN + η(E″)`). Is there a plan to regenerate `data/processed/iter_ml/` and retrain `scripts/iter_train_ml.py` on the new `R_B`, or should `iter-redf-v2` be audited purely as an ML-EM baseline first? *(Update from `ITER_UPDATE.md` L5, L84–95: Falak confirmed ML data regeneration, retraining, and uncertainty recalibration are now handed off to Aditya.)*
+8. **Expected `results/iter/` outputs:** Do benchmark logs/reports (`rb_validation.md`, `iter_reconstruction.md`, `iter_reconstruction_paper_noise.md`) exist separately outside Git for comparison when we reproduce them?
+9. **Documentation drift:** `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md`, and `docs/repo_map.md` on `origin/iter-redf-v2` still describe `aditya` / `master` (and `README.md` states there is no `docs/` directory). Which document is considered authoritative for `iter-redf-v2`? *(Update from `af6da60`: `README.md` L63 dropped the stale "no `docs/` directory" note and L11–13 now points to `ITER_UPDATE.md`, though `README.md` L30 still names `aditya` as the active branch.)*
+
+## 4. Physics Questions Already Logged in Repo
+10. See also [`docs/open_physics_questions.md`](../../docs/open_physics_questions.md) on `origin/iter-redf-v2` for ADITYA-U questions regarding `H_d` vs `H_tot`, units/normalization, ML-EM stopping rule, and resolution limits.
+
+## 5. Newly Identified Questions (`ITER_UPDATE.md`, Commit `af6da60`)
+11. **Electron–electron bremsstrahlung (`ITER_UPDATE.md` L107):** Does the professor's forward code include electron–electron bremsstrahlung (determining whether emission scales as $n_e \cdot Z_{\text{eff}}$ or $n_e \cdot (Z_{\text{eff}} + 1)$)?
+12. **Pitch angle for 2026-12-08 test cases (`ITER_UPDATE.md` L108, L99):** Is a small pitch ($\le 0.2\ \text{rad}$) appropriate for the new test cases, and should the ML training generator's `0.05–0.25 rad` pitch range be widened?
+13. **Independent `R_B` check & full $h$ (`ITER_UPDATE.md` L109–110, L22):** Can the professor send an X-ray spectrum from his own code for one of the new test cases (to independently test `R_B`), or provide the full forward operator $h$ (REDF → measured spectrum) directly? Also, has it been clarified with the professor that `hxr_forward_response.csv` is only $D$ rather than full $h$?
+14. **New test case provenance & format (`ITER_UPDATE.md` L70, L111):** Is the identical $>30\ \text{keV}$ tail shape across all nine `RE_Zeff*` cases intended, are the values flux or density, and what does `GmaC` in the filenames denote?
+15. **ML training scope & shape prior (`ITER_UPDATE.md` L98–102):** Should the ML dataset generator (`src/iter_ml_data.py`) add a sharp `2.5 MeV` cut-off family matching the professor's new test cases, keep `eta_jitter = 0.05`, and score against true totals rather than extrapolated truth?
+16. **Multi-instrument scope:** Is the long-term project goal a general instrument-independent deconvolution framework (covering both ADITYA-U `6100×599` and ITER `256×256`), or are they separate deliverables?
+
+## 6. Phase 2 Dataset & Units Questions (`2026-12-14`)
+17. **Uniform grid assumption in `scripts/iter_testcases.py:60`:** Is `RE_energy.txt` strictly uniform (as assumed by `de = float(e[1] - e[0])`), or is it logarithmic / piecewise-uniform given the `1 eV–2.5 MeV` span? *(Resolved in Phase 7 via `local_data/additional/RE_energy.txt`: 8,000 points, `1.0–2.5e6 eV`, strictly uniform `de = 312.538942 eV`.)*
+18. **`detector_response.csv` normalization (`src/iter_hxr.py:67`):** Are rows of `detector_response.csv` probabilities per deposited bin (summing to `<= 1`) or probability densities per MeV? *(Resolved in Phase 7 via `data/iter_hxr/detector_response.csv`: row sums are `0.350` at `0.5 MeV` and `1.000` for `k >= 1.0 MeV`, confirming probability-per-bin normalization.)*
+
+## 7. Phase 7 Pending Execution-Workstream Items (`2026-12-15`)
+19. **ML retraining & conformal recalibration verification:** Pending completion of `scripts/iter_make_dataset.py`, `iter_train_ml.py`, `iter_eval_ml.py`, and `iter_calibrate_uncertainty.py` by the separate ML execution workstream (`data/processed/iter_ml/` and `results/iter/ml/` not yet present). *(Historical Phase 7 status: Pending. Phase 8 update — **Partially resolved**: the ML datasets `data/processed/iter_ml/{train,val,test}.npz`, five trained checkpoints `results/iter/ml/unet_seed0..4.pt`, evaluation outputs `results/iter/ml_vs_mlem.{md,png}`, and uncertainty-calibration outputs `results/iter/uncertainty.{md,png}` + `uncertainty_calibration.json` were subsequently generated by the separate execution workstream and reviewed in Phase 8. Limitations retained: original execution task logs (`task-72,80,95,102.log`) are not included, this audit did not independently rerun the complete ML pipeline, and methodological findings `F01–F03`, `F07–F09` remain open.)*

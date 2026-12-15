@@ -1,0 +1,38 @@
+﻿diff --git a/README.md b/README.md
+index 3e90a22..832d488 100644
+--- a/README.md
++++ b/README.md
+@@ -8,6 +8,10 @@ detector measurements.
+ Based on the diagnostic methodology for fast ions and runaway electrons in tokamaks
+ described by **A.E. Shevelev et al. (2013)**.
+ 
++## ITER runaway-electron work (branch `iter-redf-v2`)
++
++A separate, experimental line of work: reconstructing the runaway electron energy distribution from the ITER hard X-ray monitor's measured spectrum (ML-EM, with an ML ensemble as research). Current state, results, how to run it and the ML handoff: [`ITER_UPDATE.md`](ITER_UPDATE.md). Full background: [`docs/ITER_REDF_RECONSTRUCTION.md`](docs/ITER_REDF_RECONSTRUCTION.md).
++
+ ## Scientific context
+ 
+ The forward process is a Fredholm integral equation of the first kind:
+@@ -56,8 +60,7 @@ notebook, and the v3 ML notebooks. They are not yet a complete packaged pipeline
+ - `archive/` &mdash; superseded notebooks and exploratory plots, kept for reference only; note that `archive/README.md` still names `Stage2_RealDRF_MLEM.ipynb` as the mainline, which is stale relative to the current branch state
+ - `falak-reference-code/` &mdash; older external/reference DeGaSum implementation with its own code, model, notes, and outputs; not the active top-level workflow
+ 
+-There is no `docs/` directory in the current worktree. Older notebook references to
+-`docs/...` are stale unless those files are restored from git history.
++`docs/` holds the project notes and the ITER REDF write-up (`docs/ITER_REDF_RECONSTRUCTION.md`).
+ 
+ ## Setup
+ 
+diff --git a/docs/ITER_REDF_RECONSTRUCTION.md b/docs/ITER_REDF_RECONSTRUCTION.md
+index c820761..8f1c22e 100644
+--- a/docs/ITER_REDF_RECONSTRUCTION.md
++++ b/docs/ITER_REDF_RECONSTRUCTION.md
+@@ -4,7 +4,7 @@
+ 
+ Reference: A. Patel, S. P. Pandya et al., *Reconstruction algorithm for the runaway electron energy distribution function of the ITER hard x-ray monitor*, Phys. Scr. 98, 085604 (2023). The local copy is at `notes/papers/Patel_2023_Phys_Scr_98_085604.pdf`; `notes/` is git-ignored.
+ 
+-> **Being updated on branch `iter-redf-v2`.** `src/iter_hxr.py` now uses R_B = C · β · 3BN(a) · boosted dipole with one constant, and keeps the energy–pitch correlation of the avalanche. The R_B, ML-EM and ML numbers below are from the old 2BN + η(E″) model. Current R_B and ML-EM numbers are in `results/iter/rb_validation.md` and `results/iter/iter_reconstruction.md`. The trained ML models have not been updated yet. ML-EM now smooths every 100 iterations (was 20), and the synthetic benchmarks use plain Poisson noise in every bin; the paper's recipe of zeroing bins with < 1 expected count biases E_max low and is kept only behind `--paper-noise` (`results/iter/iter_reconstruction_paper_noise.md`).
++> **Current state and ML handoff: [`ITER_UPDATE.md`](../ITER_UPDATE.md).** **Being updated on branch `iter-redf-v2`.** `src/iter_hxr.py` now uses R_B = C · β · 3BN(a) · boosted dipole with one constant, and keeps the energy–pitch correlation of the avalanche. The R_B, ML-EM and ML numbers below are from the old 2BN + η(E″) model. Current R_B and ML-EM numbers are in `results/iter/rb_validation.md` and `results/iter/iter_reconstruction.md`. The trained ML models have not been updated yet. ML-EM now smooths every 100 iterations (was 20), and the synthetic benchmarks use plain Poisson noise in every bin; the paper's recipe of zeroing bins with < 1 expected count biases E_max low and is kept only behind `--paper-noise` (`results/iter/iter_reconstruction_paper_noise.md`).
+ 
+ ## Inputs (from the supervisor, 2026-11-29)
+ 

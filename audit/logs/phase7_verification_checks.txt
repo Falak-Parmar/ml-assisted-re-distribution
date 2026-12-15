@@ -1,0 +1,37 @@
+﻿=== 1. DETECTOR RESPONSE VERIFICATION ===
+k shape=(256,), min=0.5000, max=30.0000, dk_min=0.115686, dk_max=0.115686
+D shape=(256, 256), dtype=float64, finite=True, min=0.0000e+00, max=6.5440e-01
+D row_sum: min=0.350000 (at k=0.500), median=1.000000, max=1.000000 (at k=7.210)
+D row_sum at k=0.5:0.350000, k=1.0:1.000000, k=5.0:1.000000, k=30.0:1.000000
+D col_sum: min=0.237669, max=4.332208
+  local_data\data\ava\hxr_forward_response.csv sha256_match_detector_response=True
+  local_data\data\bump\hxr_forward_response.csv sha256_match_detector_response=True
+  local_data\data\Gauss\hxr_forward_response.csv sha256_match_detector_response=True
+  local_data\data\Mono\hxr_forward_response.csv sha256_match_detector_response=True
+
+=== 2. SUPERVISOR CASES FORWARD CHECK ===
+  A_bump: e_re=(350,) [0.10,35.00], dens2d=(350, 1), dens2d_sum=1.0603e+15, n_RE=1.0603e+15, max_rel_diff(thin*dk@D vs meas)=2.9937e-08
+  B_mono: e_re=(350,) [0.10,35.00], dens2d=(350, 1), dens2d_sum=1.0603e+15, n_RE=1.0603e+15, max_rel_diff(thin*dk@D vs meas)=2.0536e-08
+  C_gauss: e_re=(350,) [0.10,35.00], dens2d=(350, 1), dens2d_sum=1.0603e+15, n_RE=1.0603e+15, max_rel_diff(thin*dk@D vs meas)=1.8364e-08
+  D_avalanche: e_re=(350,) [0.10,35.00], dens2d=(350, 200), dens2d_sum=1.0603e+15, n_RE=1.0603e+15, max_rel_diff(thin*dk@D vs meas)=8.0733e-09
+
+=== 3. LOCAL_DATA/ADDITIONAL CHECK ===
+RE_energy.txt: len=8000, min_eV=1.0000, max_eV=2500000.0000, de_min=312.538942, de_max=312.538942, uniform=True
+NO_RE.txt: len=8000, min=0.0000e+00, max=9.5482e+09, sum=2.9581e+10
+  RE_Zeff1_ne0.1e13_te500_GmaC10.txt: sum=3.4388e+09, max=9.5457e+08, >30keV_shape_match_first=True
+  RE_Zeff1_ne0.5e13_te500_GmaC10.txt: sum=1.7194e+10, max=4.7729e+09, >30keV_shape_match_first=True
+  RE_Zeff1_ne1e13_te500_GmaC10.txt: sum=3.4388e+10, max=9.5457e+09, >30keV_shape_match_first=True
+  RE_Zeff1_ne1e13_te500_GmaC20.txt: sum=2.9737e+10, max=9.5457e+09, >30keV_shape_match_first=True
+  RE_Zeff1_ne1e13_te500_GmaC30.txt: sum=2.9579e+10, max=9.5457e+09, >30keV_shape_match_first=True
+  RE_Zeff2_ne0.5e13_te500_GmaC30.txt: sum=1.4788e+10, max=4.7729e+09, >30keV_shape_match_first=True
+  RE_Zeff2_ne1e13_te500_GmaC10.txt: sum=3.2287e+10, max=9.5457e+09, >30keV_shape_match_first=True
+  RE_Zeff3_ne1e13_te500_GmaC10.txt: sum=3.1364e+10, max=9.5457e+09, >30keV_shape_match_first=True
+  RE_Zeff3_ne1e13_te500_GmaC20.txt: sum=2.9610e+10, max=9.5457e+09, >30keV_shape_match_first=True
+
+=== 4. NUMERICAL EDGE CASES ===
+4a. forward_operator negative-subpoint: finite=False, warnings=10
+4b. sigma_3bna(5.0, 0.0): val=inf, warnings=['divide by zero encountered in scalar divide', 'divide by zero encountered in scalar divide']
+4c1. redf_metrics(zeros): {'E_max_MeV': 0.5, 'n_RE_m3': 0.0, 'beam_energy_MeV_m3': 0.0, 'I_RE_A': 0.0}, warnings=['invalid value encountered in divide']
+4c2. simulate_counts(zeros) raised ValueError: lam value too large
+4d. fit_conformal empty stratum raised IndexError: index -1 is out of bounds for axis 0 with size 0
+4e. ML-EM count conservation: obs_sum=99964.00, pred_sum=100080.06, rel_diff=+1.1611e-03
